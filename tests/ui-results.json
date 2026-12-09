@@ -1,8 +1,433 @@
 [
  [
   "PASS",
-  "small-320x640: source chip says Live \u00b7 Discogs",
-  "LIVE"
+  "zoom200-206x457: no LIVE badge / BIN A-Z / Dig wording; offline note hidden while online",
+  "Bin Raider\nFind the cheapest vinyl in the UK, postage included\n\nWe compare second-hand records on eBay and Discogs and t"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: no mock wording on home",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: opening screen: value line, search box first, 7 popular searches, How it works",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: header info button doesn't cover the logo",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: bottom tabs Search / Saved / Price check / Settings with icons",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: home no horizontal overflow",
+  "0"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: home: no word cut in half",
+  "[]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: saved view (fresh load, old #want link) shows and has no horizontal overflow",
+  "0"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: check view (fresh load, old #calc link) shows and has no horizontal overflow",
+  "0"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: settings view (fresh load, old #set link) shows and has no horizontal overflow",
+  "0"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: popular search fills the search box",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: 5 Discogs versions shown",
+  "5"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: 1 search + 5 stats calls, GBP",
+  "['https://api.discogs.com/database/search?type=release&format=Vinyl&per_page=10&q=Portishead%20Dummy', 'https://api.discogs.com/marketplace/stats/22840?curr_abbr=GBP', 'https://api.discogs.com/marketplace/stats/1526433?curr_abbr=GBP', 'https://api.discogs.com/marketplace/stats/10147986?curr_abbr=GBP"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: no auth header without token",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: versions sorted cheapest first, real fixture prices, marked est.",
+  "['\u00a321.17 est.', '\u00a323.25 est.', '\u00a324.50 est.', '\u00a329.50 est.', '\u00a3101.25 est.']"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: cheapest copy card: Discogs total marked est., estimated postage spelled out",
+  "Dummy\n\nPortishead\n\nVinyl LP\n\n282 copies on Discogs\n\nSave\nUsual price\nNot enough sales to judge\nCheapest copy\nNot enough sales to judge\n\n\u00a321.17 est.\n\nIncludes about \u00a34.50 postage\u00a0(est.)\n\n2000 \u00b7 Europe "
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: honest count label per version",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: links to release + GBP marketplace",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: no verdicts without a usual price",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: eBay unavailable note keeps the link",
+  "Couldn't load eBay UK just now. Tap eBay UK under Other shops to search it yourself."
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: footnote: Discogs estimate + VAT note, no blanket 'every price includes postage'",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: no mock UI",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: 18 other-shop links",
+  "18"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: shop links open in new tab with query",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: musicMagpie note mentions all formats",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: more-versions link",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Check other shops jump link",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: results no horizontal overflow",
+  "0"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: tap targets >= 44px",
+  "[]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: no clipped text in prices/labels/titles/buttons/tabs",
+  "[]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: results: no word cut in half",
+  "[]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: repeat search served from cache",
+  "[]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Check this price opens Price check with the item price",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: price check maths 12 + 3.50 vs 20 -> \u00a315.50, Good deal",
+  "Price with postage\n\u00a315.50\nincludes \u00a33.50 postage\nGood deal\nOverpriced\nFair\nGood deal\n\n\u00a34.50 (22%) less than the usual price (\u00a320.00 for a copy in very good (vg+"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: price check 19 + 3.50 vs 20 -> Overpriced",
+  "Price with postage\n\u00a322.50\nincludes \u00a33.50 postage\nOverpriced\nOverpriced\nFair\nGood deal\n\n\u00a32.50 (13%) more than the usual p"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: price check 16 + 3.50 vs 20 -> Fair price",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: condition picker uses plain words first",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: price check no horizontal overflow",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Save adds the album to Saved",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Check prices flags an album under its \u00a3100 price",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Saved says where the price is from (est. for Discogs)",
+  "Massive Attack Blue Lines\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 just now\n\nYour price\n\u00a3100.00\nUnder your price\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nView on Discogs\nSearch\nChange pr"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: price history line drawn after a check",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: hit shows View on Discogs link",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: alerts bar explains when checks run",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: re-check within the hour keeps one reading",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: history shows drop since first reading",
+  "Massive Attack Blue Lines\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 just now\n\nYour price\n\u00a3100.00\nUnder your price\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nView on Discogs\nSearch\nChange price\nRemove\nPortishead Dummy\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 jus"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Change price opens an inline \u00a3 field (no prompt box)",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: new price saved",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: saved albums survive reload (kept on the phone)",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Saved no horizontal overflow",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Saved tap targets >= 44px",
+  "[]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Settings explains what each price includes",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Settings uses plain wording",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: token sends Authorization: Discogs token=",
+  "[{'url': 'https://api.discogs.com/database/search?type=release&format=Vinyl&per_page=10&q=Portishead%20Dummy', 'auth': 'Discogs token=TESTTOKEN123'}]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: token adds 5 price_suggestions calls",
+  "11"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: suggested price labelled",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: price labels on all 5 versions",
+  "5"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: usual price = suggested + same postage estimate (\u00a329.18 est.); \u00a321.17 est. is a Good deal",
+  "Usual price\n\u00a329.18 est.\nDiscogs suggested price for a very good copy (\u00a324.68)\nplus about \u00a34.50 postage (est.)"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: only three verdict labels used",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: results with labels no overflow",
+  "0"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: labels not clipped",
+  "[]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: free tier locks labels except the cheapest",
+  "4"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: results header: real Apple artwork, title Rumours, artist, Save",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Usual price card on the all-in basis",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Cheapest copy card: verdict, 'less than the usual price \u00b7 postage included', View on eBay",
+  "Cheapest copy\nGood deal\n\n\u00a319.02\n\n\u00a34.88 less than the usual price \u00b7 postage\u00a0included\n\nFleetwood Mac Rumours LP 1977 Warner Bros. 12\" 33 RPM Vinyl K 56344\n\n\u00a316.08 + \u00a32.94 postage \u00b7 Used\n\nView on eBayChe"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: All copies list shown, cheapest first",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: copies without a full UK price get no verdict and say why",
+  "[{'partial': True, 'pill': False, 'price': '\u00a37.37 + postage', 'sub': 'Ships from US: import fees or VAT may be added at checkout, postage not shown'}, {'partial': True, 'pill': False, 'price': '\u00a39.21 + postage', 'sub': 'Ships from US: import fees or VAT may be added at checkout, postage not shown'},"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: recorded live answer has overseas copies, all flagged",
+  "39"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: Show all copies reveals the rest",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: footnote doesn't claim every price includes postage when some don't",
+  "eBay prices include UK postage, except copies marked \u201cpostage not shown\u201d, overseas sellers (import fees or VAT may be added) and auctions."
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: eBay results no overflow",
+  "0"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: eBay results tap targets >= 44px",
+  "[]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: eBay results nothing clipped",
+  "[]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: eBay results no word cut in half",
+  "[]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: eBay server down -> honest note, link still offered",
+  "Couldn't load eBay UK just now. Tap eBay UK under Other shops to search it yourself."
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: 429 shows friendly slow-down + countdown",
+  "Too many searches\n\nDiscogs is asking us to slow down. Try again in 60 seconds. The shop links below still work.\n\nTry again in 60s"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: links still shown on error",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: error state no overflow",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: no results message",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: offline message + offline note in header",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: offline state no horizontal overflow",
+  "[206, 206]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: logo returns to the opening screen with recent searches",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: opening screen with long recent searches: no horizontal overflow",
+  "[206, 206]"
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: EPN id added to eBay links",
+  ""
+ ],
+ [
+  "PASS",
+  "zoom200-206x457: no JS errors",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: no LIVE badge / BIN A-Z / Dig wording; offline note hidden while online",
+  "Bin Raider\nFind the cheapest vinyl in the UK, postage included\n\nWe compare second-hand records on eBay and Discogs and t"
  ],
  [
   "PASS",
@@ -11,12 +436,17 @@
  ],
  [
   "PASS",
-  "small-320x640: empty state has 3 example digs",
+  "small-320x640: opening screen: value line, search box first, 7 popular searches, How it works",
   ""
  ],
  [
   "PASS",
-  "small-320x640: header chip doesn't cover the logo",
+  "small-320x640: header info button doesn't cover the logo",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: bottom tabs Search / Saved / Price check / Settings with icons",
   ""
  ],
  [
@@ -26,27 +456,32 @@
  ],
  [
   "PASS",
-  "small-320x640: want view (fresh load) no horizontal overflow",
+  "small-320x640: home: no word cut in half",
+  "[]"
+ ],
+ [
+  "PASS",
+  "small-320x640: saved view (fresh load, old #want link) shows and has no horizontal overflow",
   "0"
  ],
  [
   "PASS",
-  "small-320x640: calc view (fresh load) no horizontal overflow",
+  "small-320x640: check view (fresh load, old #calc link) shows and has no horizontal overflow",
   "0"
  ],
  [
   "PASS",
-  "small-320x640: set view (fresh load) no horizontal overflow",
+  "small-320x640: settings view (fresh load, old #set link) shows and has no horizontal overflow",
   "0"
  ],
  [
   "PASS",
-  "small-320x640: example dig fills the search box",
+  "small-320x640: popular search fills the search box",
   ""
  ],
  [
   "PASS",
-  "small-320x640: 5 Discogs pressings shown",
+  "small-320x640: 5 Discogs versions shown",
   "5"
  ],
  [
@@ -61,17 +496,17 @@
  ],
  [
   "PASS",
-  "small-320x640: pressings sorted cheapest first, real fixture prices",
-  "['\u00a321.17', '\u00a323.25', '\u00a324.50', '\u00a329.50', '\u00a3101.25']"
+  "small-320x640: versions sorted cheapest first, real fixture prices, marked est.",
+  "['\u00a321.17 est.', '\u00a323.25 est.', '\u00a324.50 est.', '\u00a329.50 est.', '\u00a3101.25 est.']"
  ],
  [
   "PASS",
-  "small-320x640: pick shows lowest listed now",
-  ""
+  "small-320x640: cheapest copy card: Discogs total marked est., estimated postage spelled out",
+  "Dummy\nDummy\n\nPortishead\n\nVinyl LP\n\n282 copies on Discogs\n\nSave\nUsual price\nNot enough sales to judge\nCheapest copy\nNot enough sales to judge\n\n\u00a321.17 est.\n\nIncludes about \u00a34.50 postage\u00a0(est.)\n\n2000 \u00b7 E"
  ],
  [
   "PASS",
-  "small-320x640: honest count label per pressing",
+  "small-320x640: honest count label per version",
   ""
  ],
  [
@@ -81,22 +516,27 @@
  ],
  [
   "PASS",
-  "small-320x640: no verdict stamps without a reference",
+  "small-320x640: no verdicts without a usual price",
   ""
  ],
  [
   "PASS",
   "small-320x640: eBay unavailable note keeps the link",
+  "Couldn't load eBay UK just now. Tap eBay UK under Other shops to search it yourself."
+ ],
+ [
+  "PASS",
+  "small-320x640: footnote: Discogs estimate + VAT note, no blanket 'every price includes postage'",
   ""
  ],
  [
   "PASS",
-  "small-320x640: no price history / mock UI",
+  "small-320x640: no mock UI",
   ""
  ],
  [
   "PASS",
-  "small-320x640: 18 shop divider cards",
+  "small-320x640: 18 other-shop links",
   "18"
  ],
  [
@@ -111,7 +551,12 @@
  ],
  [
   "PASS",
-  "small-320x640: more-pressings link",
+  "small-320x640: more-versions link",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: Check other shops jump link",
   ""
  ],
  [
@@ -126,7 +571,12 @@
  ],
  [
   "PASS",
-  "small-320x640: no clipped text in stickers/stamps/titles/buttons",
+  "small-320x640: no clipped text in prices/labels/titles/buttons/tabs",
+  "[]"
+ ],
+ [
+  "PASS",
+  "small-320x640: results: no word cut in half",
   "[]"
  ],
  [
@@ -136,33 +586,48 @@
  ],
  [
   "PASS",
-  "small-320x640: Check deal opens calculator with lowest price",
+  "small-320x640: Check this price opens Price check with the item price",
   ""
  ],
  [
   "PASS",
-  "small-320x640: calculator maths 12+3.50 vs 20 -> 78 good",
-  "TOTAL\n\u00a315.50\nINCL. \u00a33.50 POSTAGE\nGOOD DEAL\n78/100\n\u00a34.50 (22%) under the going rate (\u00a320.00 for a VG+ copy).\nGood deal at"
+  "small-320x640: price check maths 12 + 3.50 vs 20 -> \u00a315.50, Good deal",
+  "Price with postage\n\u00a315.50\nincludes \u00a33.50 postage\nGood deal\nOverpriced\nFair\nGood deal\n\n\u00a34.50 (22%) less than the usual price (\u00a320.00 for a copy in very good (vg+"
  ],
  [
   "PASS",
-  "small-320x640: calc no horizontal overflow",
+  "small-320x640: price check 19 + 3.50 vs 20 -> Overpriced",
+  "Price with postage\n\u00a322.50\nincludes \u00a33.50 postage\nOverpriced\nOverpriced\nFair\nGood deal\n\n\u00a32.50 (13%) more than the usual p"
+ ],
+ [
+  "PASS",
+  "small-320x640: price check 16 + 3.50 vs 20 -> Fair price",
   ""
  ],
  [
   "PASS",
-  "small-320x640: Want adds to wantlist",
+  "small-320x640: condition picker uses plain words first",
   ""
  ],
  [
   "PASS",
-  "small-320x640: Check prices flags item below \u00a3100 target",
+  "small-320x640: price check no horizontal overflow",
   ""
  ],
  [
   "PASS",
-  "small-320x640: wantlist says where the price is from",
-  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHE"
+  "small-320x640: Save adds the album to Saved",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: Check prices flags an album under its \u00a3100 price",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: Saved says where the price is from (est. for Discogs)",
+  "Massive Attack Blue Lines\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 just now\n\nYour price\n\u00a3100.00\nUnder your price\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nView on Discogs\nSearch\nChange pr"
  ],
  [
   "PASS",
@@ -171,7 +636,7 @@
  ],
  [
   "PASS",
-  "small-320x640: hit shows Buy on Discogs link",
+  "small-320x640: hit shows View on Discogs link",
   ""
  ],
  [
@@ -187,16 +652,41 @@
  [
   "PASS",
   "small-320x640: history shows drop since first reading",
-  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHEAD DUMMY\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a319.00\nDown"
+  "Massive Attack Blue Lines\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 just now\n\nYour price\n\u00a3100.00\nUnder your price\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nView on Discogs\nSearch\nChange price\nRemove\nPortishead Dummy\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 jus"
  ],
  [
   "PASS",
-  "small-320x640: wantlist survives reload (saved on device)",
+  "small-320x640: Change price opens an inline \u00a3 field (no prompt box)",
   ""
  ],
  [
   "PASS",
-  "small-320x640: wantlist no horizontal overflow",
+  "small-320x640: new price saved",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: saved albums survive reload (kept on the phone)",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: Saved no horizontal overflow",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: Saved tap targets >= 44px",
+  "[]"
+ ],
+ [
+  "PASS",
+  "small-320x640: Settings explains what each price includes",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: Settings uses plain wording",
   ""
  ],
  [
@@ -211,43 +701,108 @@
  ],
  [
   "PASS",
-  "small-320x640: suggested VG+ price labelled",
+  "small-320x640: suggested price labelled",
   ""
  ],
  [
   "PASS",
-  "small-320x640: verdict stamps on all 5 pressings",
+  "small-320x640: price labels on all 5 versions",
   "5"
  ],
  [
   "PASS",
-  "small-320x640: \u00a321.17 delivered vs \u00a324.68 VG+ stamped Good (68)",
+  "small-320x640: usual price = suggested + same postage estimate (\u00a329.18 est.); \u00a321.17 est. is a Good deal",
+  "Usual price\n\u00a329.18 est.\nDiscogs suggested price for a very good copy (\u00a324.68)\nplus about \u00a34.50 postage (est.)"
+ ],
+ [
+  "PASS",
+  "small-320x640: only three verdict labels used",
   ""
  ],
  [
   "PASS",
-  "small-320x640: results with stamps no overflow",
+  "small-320x640: results with labels no overflow",
   "0"
  ],
  [
   "PASS",
-  "small-320x640: stamps not clipped",
-  "0"
+  "small-320x640: labels not clipped",
+  "[]"
  ],
  [
   "PASS",
-  "small-320x640: free tier locks stamps except best",
+  "small-320x640: free tier locks labels except the cheapest",
   "4"
  ],
  [
   "PASS",
+  "small-320x640: results header: real Apple artwork, title Rumours, artist, Save",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: Usual price card on the all-in basis",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: Cheapest copy card: verdict, 'less than the usual price \u00b7 postage included', View on eBay",
+  "Cheapest copy\nGood deal\n\n\u00a319.02\n\n\u00a34.88 less than the usual price \u00b7 postage\u00a0included\n\nFleetwood Mac Rumours LP 1977 Warner Bros. 12\" 33 RPM Vinyl K 56344\n\n\u00a316.08 + \u00a32.94 postage \u00b7 Used\n\nView on eBayChe"
+ ],
+ [
+  "PASS",
+  "small-320x640: All copies list shown, cheapest first",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: copies without a full UK price get no verdict and say why",
+  "[{'partial': True, 'pill': False, 'price': '\u00a37.37 + postage', 'sub': 'Ships from US: import fees or VAT may be added at checkout, postage not shown'}, {'partial': True, 'pill': False, 'price': '\u00a39.21 + postage', 'sub': 'Ships from US: import fees or VAT may be added at checkout, postage not shown'},"
+ ],
+ [
+  "PASS",
+  "small-320x640: recorded live answer has overseas copies, all flagged",
+  "39"
+ ],
+ [
+  "PASS",
+  "small-320x640: Show all copies reveals the rest",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: footnote doesn't claim every price includes postage when some don't",
+  "eBay prices include UK postage, except copies marked \u201cpostage not shown\u201d, overseas sellers (import fees or VAT may be added) and auctions."
+ ],
+ [
+  "PASS",
+  "small-320x640: eBay results no overflow",
+  "0"
+ ],
+ [
+  "PASS",
+  "small-320x640: eBay results tap targets >= 44px",
+  "[]"
+ ],
+ [
+  "PASS",
+  "small-320x640: eBay results nothing clipped",
+  "[]"
+ ],
+ [
+  "PASS",
+  "small-320x640: eBay results no word cut in half",
+  "[]"
+ ],
+ [
+  "PASS",
   "small-320x640: eBay server down -> honest note, link still offered",
-  "Couldn't load eBay UK just now. Tap eBay UK below to search it yourself."
+  "Couldn't load eBay UK just now. Tap eBay UK under Other shops to search it yourself."
  ],
  [
   "PASS",
   "small-320x640: 429 shows friendly slow-down + countdown",
-  "SLOW DOWN\n\nDiscogs is asking us to slow down. Try again in 60 seconds. The shop links below still work.\n\nTRY AGAIN IN 60S"
+  "Too many searches\n\nDiscogs is asking us to slow down. Try again in 60 seconds. The shop links below still work.\n\nTry again in 60s"
  ],
  [
   "PASS",
@@ -266,8 +821,23 @@
  ],
  [
   "PASS",
-  "small-320x640: offline message",
+  "small-320x640: offline message + offline note in header",
   ""
+ ],
+ [
+  "PASS",
+  "small-320x640: offline state no horizontal overflow",
+  "[320, 320]"
+ ],
+ [
+  "PASS",
+  "small-320x640: logo returns to the opening screen with recent searches",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: opening screen with long recent searches: no horizontal overflow",
+  "[320, 320]"
  ],
  [
   "PASS",
@@ -281,8 +851,8 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: source chip says Live \u00b7 Discogs",
-  "LIVE"
+  "galaxy-a-360x800: no LIVE badge / BIN A-Z / Dig wording; offline note hidden while online",
+  "Bin Raider\nFind the cheapest vinyl in the UK, postage included\n\nWe compare second-hand records on eBay and Discogs and t"
  ],
  [
   "PASS",
@@ -291,12 +861,17 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: empty state has 3 example digs",
+  "galaxy-a-360x800: opening screen: value line, search box first, 7 popular searches, How it works",
   ""
  ],
  [
   "PASS",
-  "galaxy-a-360x800: header chip doesn't cover the logo",
+  "galaxy-a-360x800: header info button doesn't cover the logo",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: bottom tabs Search / Saved / Price check / Settings with icons",
   ""
  ],
  [
@@ -306,27 +881,32 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: want view (fresh load) no horizontal overflow",
+  "galaxy-a-360x800: home: no word cut in half",
+  "[]"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: saved view (fresh load, old #want link) shows and has no horizontal overflow",
   "0"
  ],
  [
   "PASS",
-  "galaxy-a-360x800: calc view (fresh load) no horizontal overflow",
+  "galaxy-a-360x800: check view (fresh load, old #calc link) shows and has no horizontal overflow",
   "0"
  ],
  [
   "PASS",
-  "galaxy-a-360x800: set view (fresh load) no horizontal overflow",
+  "galaxy-a-360x800: settings view (fresh load, old #set link) shows and has no horizontal overflow",
   "0"
  ],
  [
   "PASS",
-  "galaxy-a-360x800: example dig fills the search box",
+  "galaxy-a-360x800: popular search fills the search box",
   ""
  ],
  [
   "PASS",
-  "galaxy-a-360x800: 5 Discogs pressings shown",
+  "galaxy-a-360x800: 5 Discogs versions shown",
   "5"
  ],
  [
@@ -341,17 +921,17 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: pressings sorted cheapest first, real fixture prices",
-  "['\u00a321.17', '\u00a323.25', '\u00a324.50', '\u00a329.50', '\u00a3101.25']"
+  "galaxy-a-360x800: versions sorted cheapest first, real fixture prices, marked est.",
+  "['\u00a321.17 est.', '\u00a323.25 est.', '\u00a324.50 est.', '\u00a329.50 est.', '\u00a3101.25 est.']"
  ],
  [
   "PASS",
-  "galaxy-a-360x800: pick shows lowest listed now",
-  ""
+  "galaxy-a-360x800: cheapest copy card: Discogs total marked est., estimated postage spelled out",
+  "Dummy\nDummy\n\nPortishead\n\nVinyl LP\n\n282 copies on Discogs\n\nSave\nUsual price\nNot enough sales to judge\nCheapest copy\nNot enough sales to judge\n\n\u00a321.17 est.\n\nIncludes about \u00a34.50 postage\u00a0(est.)\n\n2000 \u00b7 E"
  ],
  [
   "PASS",
-  "galaxy-a-360x800: honest count label per pressing",
+  "galaxy-a-360x800: honest count label per version",
   ""
  ],
  [
@@ -361,22 +941,27 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: no verdict stamps without a reference",
+  "galaxy-a-360x800: no verdicts without a usual price",
   ""
  ],
  [
   "PASS",
   "galaxy-a-360x800: eBay unavailable note keeps the link",
+  "Couldn't load eBay UK just now. Tap eBay UK under Other shops to search it yourself."
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: footnote: Discogs estimate + VAT note, no blanket 'every price includes postage'",
   ""
  ],
  [
   "PASS",
-  "galaxy-a-360x800: no price history / mock UI",
+  "galaxy-a-360x800: no mock UI",
   ""
  ],
  [
   "PASS",
-  "galaxy-a-360x800: 18 shop divider cards",
+  "galaxy-a-360x800: 18 other-shop links",
   "18"
  ],
  [
@@ -391,7 +976,12 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: more-pressings link",
+  "galaxy-a-360x800: more-versions link",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: Check other shops jump link",
   ""
  ],
  [
@@ -406,7 +996,12 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: no clipped text in stickers/stamps/titles/buttons",
+  "galaxy-a-360x800: no clipped text in prices/labels/titles/buttons/tabs",
+  "[]"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: results: no word cut in half",
   "[]"
  ],
  [
@@ -416,33 +1011,48 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: Check deal opens calculator with lowest price",
+  "galaxy-a-360x800: Check this price opens Price check with the item price",
   ""
  ],
  [
   "PASS",
-  "galaxy-a-360x800: calculator maths 12+3.50 vs 20 -> 78 good",
-  "TOTAL\n\u00a315.50\nINCL. \u00a33.50 POSTAGE\nGOOD DEAL\n78/100\n\u00a34.50 (22%) under the going rate (\u00a320.00 for a VG+ copy).\nGood deal at"
+  "galaxy-a-360x800: price check maths 12 + 3.50 vs 20 -> \u00a315.50, Good deal",
+  "Price with postage\n\u00a315.50\nincludes \u00a33.50 postage\nGood deal\nOverpriced\nFair\nGood deal\n\n\u00a34.50 (22%) less than the usual price (\u00a320.00 for a copy in very good (vg+"
  ],
  [
   "PASS",
-  "galaxy-a-360x800: calc no horizontal overflow",
+  "galaxy-a-360x800: price check 19 + 3.50 vs 20 -> Overpriced",
+  "Price with postage\n\u00a322.50\nincludes \u00a33.50 postage\nOverpriced\nOverpriced\nFair\nGood deal\n\n\u00a32.50 (13%) more than the usual p"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: price check 16 + 3.50 vs 20 -> Fair price",
   ""
  ],
  [
   "PASS",
-  "galaxy-a-360x800: Want adds to wantlist",
+  "galaxy-a-360x800: condition picker uses plain words first",
   ""
  ],
  [
   "PASS",
-  "galaxy-a-360x800: Check prices flags item below \u00a3100 target",
+  "galaxy-a-360x800: price check no horizontal overflow",
   ""
  ],
  [
   "PASS",
-  "galaxy-a-360x800: wantlist says where the price is from",
-  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHE"
+  "galaxy-a-360x800: Save adds the album to Saved",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: Check prices flags an album under its \u00a3100 price",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: Saved says where the price is from (est. for Discogs)",
+  "Massive Attack Blue Lines\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 just now\n\nYour price\n\u00a3100.00\nUnder your price\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nView on Discogs\nSearch\nChange pr"
  ],
  [
   "PASS",
@@ -451,7 +1061,7 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: hit shows Buy on Discogs link",
+  "galaxy-a-360x800: hit shows View on Discogs link",
   ""
  ],
  [
@@ -467,16 +1077,41 @@
  [
   "PASS",
   "galaxy-a-360x800: history shows drop since first reading",
-  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHEAD DUMMY\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a319.00\nDown"
+  "Massive Attack Blue Lines\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 just now\n\nYour price\n\u00a3100.00\nUnder your price\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nView on Discogs\nSearch\nChange price\nRemove\nPortishead Dummy\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 jus"
  ],
  [
   "PASS",
-  "galaxy-a-360x800: wantlist survives reload (saved on device)",
+  "galaxy-a-360x800: Change price opens an inline \u00a3 field (no prompt box)",
   ""
  ],
  [
   "PASS",
-  "galaxy-a-360x800: wantlist no horizontal overflow",
+  "galaxy-a-360x800: new price saved",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: saved albums survive reload (kept on the phone)",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: Saved no horizontal overflow",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: Saved tap targets >= 44px",
+  "[]"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: Settings explains what each price includes",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: Settings uses plain wording",
   ""
  ],
  [
@@ -491,43 +1126,108 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: suggested VG+ price labelled",
+  "galaxy-a-360x800: suggested price labelled",
   ""
  ],
  [
   "PASS",
-  "galaxy-a-360x800: verdict stamps on all 5 pressings",
+  "galaxy-a-360x800: price labels on all 5 versions",
   "5"
  ],
  [
   "PASS",
-  "galaxy-a-360x800: \u00a321.17 delivered vs \u00a324.68 VG+ stamped Good (68)",
+  "galaxy-a-360x800: usual price = suggested + same postage estimate (\u00a329.18 est.); \u00a321.17 est. is a Good deal",
+  "Usual price\n\u00a329.18 est.\nDiscogs suggested price for a very good copy (\u00a324.68)\nplus about \u00a34.50 postage (est.)"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: only three verdict labels used",
   ""
  ],
  [
   "PASS",
-  "galaxy-a-360x800: results with stamps no overflow",
+  "galaxy-a-360x800: results with labels no overflow",
   "0"
  ],
  [
   "PASS",
-  "galaxy-a-360x800: stamps not clipped",
-  "0"
+  "galaxy-a-360x800: labels not clipped",
+  "[]"
  ],
  [
   "PASS",
-  "galaxy-a-360x800: free tier locks stamps except best",
+  "galaxy-a-360x800: free tier locks labels except the cheapest",
   "4"
  ],
  [
   "PASS",
+  "galaxy-a-360x800: results header: real Apple artwork, title Rumours, artist, Save",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: Usual price card on the all-in basis",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: Cheapest copy card: verdict, 'less than the usual price \u00b7 postage included', View on eBay",
+  "Cheapest copy\nGood deal\n\n\u00a319.02\n\n\u00a34.88 less than the usual price \u00b7 postage\u00a0included\n\nFleetwood Mac Rumours LP 1977 Warner Bros. 12\" 33 RPM Vinyl K 56344\n\n\u00a316.08 + \u00a32.94 postage \u00b7 Used\n\nView on eBayChe"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: All copies list shown, cheapest first",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: copies without a full UK price get no verdict and say why",
+  "[{'partial': True, 'pill': False, 'price': '\u00a37.37 + postage', 'sub': 'Ships from US: import fees or VAT may be added at checkout, postage not shown'}, {'partial': True, 'pill': False, 'price': '\u00a39.21 + postage', 'sub': 'Ships from US: import fees or VAT may be added at checkout, postage not shown'},"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: recorded live answer has overseas copies, all flagged",
+  "39"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: Show all copies reveals the rest",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: footnote doesn't claim every price includes postage when some don't",
+  "eBay prices include UK postage, except copies marked \u201cpostage not shown\u201d, overseas sellers (import fees or VAT may be added) and auctions."
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: eBay results no overflow",
+  "0"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: eBay results tap targets >= 44px",
+  "[]"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: eBay results nothing clipped",
+  "[]"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: eBay results no word cut in half",
+  "[]"
+ ],
+ [
+  "PASS",
   "galaxy-a-360x800: eBay server down -> honest note, link still offered",
-  "Couldn't load eBay UK just now. Tap eBay UK below to search it yourself."
+  "Couldn't load eBay UK just now. Tap eBay UK under Other shops to search it yourself."
  ],
  [
   "PASS",
   "galaxy-a-360x800: 429 shows friendly slow-down + countdown",
-  "SLOW DOWN\n\nDiscogs is asking us to slow down. Try again in 60 seconds. The shop links below still work.\n\nTRY AGAIN IN 60S"
+  "Too many searches\n\nDiscogs is asking us to slow down. Try again in 60 seconds. The shop links below still work.\n\nTry again in 60s"
  ],
  [
   "PASS",
@@ -546,8 +1246,23 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: offline message",
+  "galaxy-a-360x800: offline message + offline note in header",
   ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: offline state no horizontal overflow",
+  "[360, 360]"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: logo returns to the opening screen with recent searches",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: opening screen with long recent searches: no horizontal overflow",
+  "[360, 360]"
  ],
  [
   "PASS",
@@ -561,8 +1276,8 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: source chip says Live \u00b7 Discogs",
-  "LIVE"
+  "pixel-8-412x915: no LIVE badge / BIN A-Z / Dig wording; offline note hidden while online",
+  "Bin Raider\nFind the cheapest vinyl in the UK, postage included\n\nWe compare second-hand records on eBay and Discogs and t"
  ],
  [
   "PASS",
@@ -571,12 +1286,17 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: empty state has 3 example digs",
+  "pixel-8-412x915: opening screen: value line, search box first, 7 popular searches, How it works",
   ""
  ],
  [
   "PASS",
-  "pixel-8-412x915: header chip doesn't cover the logo",
+  "pixel-8-412x915: header info button doesn't cover the logo",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: bottom tabs Search / Saved / Price check / Settings with icons",
   ""
  ],
  [
@@ -586,27 +1306,32 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: want view (fresh load) no horizontal overflow",
+  "pixel-8-412x915: home: no word cut in half",
+  "[]"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: saved view (fresh load, old #want link) shows and has no horizontal overflow",
   "0"
  ],
  [
   "PASS",
-  "pixel-8-412x915: calc view (fresh load) no horizontal overflow",
+  "pixel-8-412x915: check view (fresh load, old #calc link) shows and has no horizontal overflow",
   "0"
  ],
  [
   "PASS",
-  "pixel-8-412x915: set view (fresh load) no horizontal overflow",
+  "pixel-8-412x915: settings view (fresh load, old #set link) shows and has no horizontal overflow",
   "0"
  ],
  [
   "PASS",
-  "pixel-8-412x915: example dig fills the search box",
+  "pixel-8-412x915: popular search fills the search box",
   ""
  ],
  [
   "PASS",
-  "pixel-8-412x915: 5 Discogs pressings shown",
+  "pixel-8-412x915: 5 Discogs versions shown",
   "5"
  ],
  [
@@ -621,17 +1346,17 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: pressings sorted cheapest first, real fixture prices",
-  "['\u00a321.17', '\u00a323.25', '\u00a324.50', '\u00a329.50', '\u00a3101.25']"
+  "pixel-8-412x915: versions sorted cheapest first, real fixture prices, marked est.",
+  "['\u00a321.17 est.', '\u00a323.25 est.', '\u00a324.50 est.', '\u00a329.50 est.', '\u00a3101.25 est.']"
  ],
  [
   "PASS",
-  "pixel-8-412x915: pick shows lowest listed now",
-  ""
+  "pixel-8-412x915: cheapest copy card: Discogs total marked est., estimated postage spelled out",
+  "Dummy\nDummy\n\nPortishead\n\nVinyl LP\n\n282 copies on Discogs\n\nSave\nUsual price\nNot enough sales to judge\nCheapest copy\nNot enough sales to judge\n\n\u00a321.17 est.\n\nIncludes about \u00a34.50 postage\u00a0(est.)\n\n2000 \u00b7 E"
  ],
  [
   "PASS",
-  "pixel-8-412x915: honest count label per pressing",
+  "pixel-8-412x915: honest count label per version",
   ""
  ],
  [
@@ -641,22 +1366,27 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: no verdict stamps without a reference",
+  "pixel-8-412x915: no verdicts without a usual price",
   ""
  ],
  [
   "PASS",
   "pixel-8-412x915: eBay unavailable note keeps the link",
+  "Couldn't load eBay UK just now. Tap eBay UK under Other shops to search it yourself."
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: footnote: Discogs estimate + VAT note, no blanket 'every price includes postage'",
   ""
  ],
  [
   "PASS",
-  "pixel-8-412x915: no price history / mock UI",
+  "pixel-8-412x915: no mock UI",
   ""
  ],
  [
   "PASS",
-  "pixel-8-412x915: 18 shop divider cards",
+  "pixel-8-412x915: 18 other-shop links",
   "18"
  ],
  [
@@ -671,7 +1401,12 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: more-pressings link",
+  "pixel-8-412x915: more-versions link",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: Check other shops jump link",
   ""
  ],
  [
@@ -686,7 +1421,12 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: no clipped text in stickers/stamps/titles/buttons",
+  "pixel-8-412x915: no clipped text in prices/labels/titles/buttons/tabs",
+  "[]"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: results: no word cut in half",
   "[]"
  ],
  [
@@ -696,33 +1436,48 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: Check deal opens calculator with lowest price",
+  "pixel-8-412x915: Check this price opens Price check with the item price",
   ""
  ],
  [
   "PASS",
-  "pixel-8-412x915: calculator maths 12+3.50 vs 20 -> 78 good",
-  "TOTAL\n\u00a315.50\nINCL. \u00a33.50 POSTAGE\nGOOD DEAL\n78/100\n\u00a34.50 (22%) under the going rate (\u00a320.00 for a VG+ copy).\nGood deal at"
+  "pixel-8-412x915: price check maths 12 + 3.50 vs 20 -> \u00a315.50, Good deal",
+  "Price with postage\n\u00a315.50\nincludes \u00a33.50 postage\nGood deal\nOverpriced\nFair\nGood deal\n\n\u00a34.50 (22%) less than the usual price (\u00a320.00 for a copy in very good (vg+"
  ],
  [
   "PASS",
-  "pixel-8-412x915: calc no horizontal overflow",
+  "pixel-8-412x915: price check 19 + 3.50 vs 20 -> Overpriced",
+  "Price with postage\n\u00a322.50\nincludes \u00a33.50 postage\nOverpriced\nOverpriced\nFair\nGood deal\n\n\u00a32.50 (13%) more than the usual p"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: price check 16 + 3.50 vs 20 -> Fair price",
   ""
  ],
  [
   "PASS",
-  "pixel-8-412x915: Want adds to wantlist",
+  "pixel-8-412x915: condition picker uses plain words first",
   ""
  ],
  [
   "PASS",
-  "pixel-8-412x915: Check prices flags item below \u00a3100 target",
+  "pixel-8-412x915: price check no horizontal overflow",
   ""
  ],
  [
   "PASS",
-  "pixel-8-412x915: wantlist says where the price is from",
-  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHE"
+  "pixel-8-412x915: Save adds the album to Saved",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: Check prices flags an album under its \u00a3100 price",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: Saved says where the price is from (est. for Discogs)",
+  "Massive Attack Blue Lines\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 just now\n\nYour price\n\u00a3100.00\nUnder your price\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nView on Discogs\nSearch\nChange pr"
  ],
  [
   "PASS",
@@ -731,7 +1486,7 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: hit shows Buy on Discogs link",
+  "pixel-8-412x915: hit shows View on Discogs link",
   ""
  ],
  [
@@ -747,16 +1502,41 @@
  [
   "PASS",
   "pixel-8-412x915: history shows drop since first reading",
-  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHEAD DUMMY\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a319.00\nDown"
+  "Massive Attack Blue Lines\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 just now\n\nYour price\n\u00a3100.00\nUnder your price\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nView on Discogs\nSearch\nChange price\nRemove\nPortishead Dummy\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 jus"
  ],
  [
   "PASS",
-  "pixel-8-412x915: wantlist survives reload (saved on device)",
+  "pixel-8-412x915: Change price opens an inline \u00a3 field (no prompt box)",
   ""
  ],
  [
   "PASS",
-  "pixel-8-412x915: wantlist no horizontal overflow",
+  "pixel-8-412x915: new price saved",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: saved albums survive reload (kept on the phone)",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: Saved no horizontal overflow",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: Saved tap targets >= 44px",
+  "[]"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: Settings explains what each price includes",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: Settings uses plain wording",
   ""
  ],
  [
@@ -771,43 +1551,108 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: suggested VG+ price labelled",
+  "pixel-8-412x915: suggested price labelled",
   ""
  ],
  [
   "PASS",
-  "pixel-8-412x915: verdict stamps on all 5 pressings",
+  "pixel-8-412x915: price labels on all 5 versions",
   "5"
  ],
  [
   "PASS",
-  "pixel-8-412x915: \u00a321.17 delivered vs \u00a324.68 VG+ stamped Good (68)",
+  "pixel-8-412x915: usual price = suggested + same postage estimate (\u00a329.18 est.); \u00a321.17 est. is a Good deal",
+  "Usual price\n\u00a329.18 est.\nDiscogs suggested price for a very good copy (\u00a324.68)\nplus about \u00a34.50 postage (est.)"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: only three verdict labels used",
   ""
  ],
  [
   "PASS",
-  "pixel-8-412x915: results with stamps no overflow",
+  "pixel-8-412x915: results with labels no overflow",
   "0"
  ],
  [
   "PASS",
-  "pixel-8-412x915: stamps not clipped",
-  "0"
+  "pixel-8-412x915: labels not clipped",
+  "[]"
  ],
  [
   "PASS",
-  "pixel-8-412x915: free tier locks stamps except best",
+  "pixel-8-412x915: free tier locks labels except the cheapest",
   "4"
  ],
  [
   "PASS",
+  "pixel-8-412x915: results header: real Apple artwork, title Rumours, artist, Save",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: Usual price card on the all-in basis",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: Cheapest copy card: verdict, 'less than the usual price \u00b7 postage included', View on eBay",
+  "Cheapest copy\nGood deal\n\n\u00a319.02\n\n\u00a34.88 less than the usual price \u00b7 postage\u00a0included\n\nFleetwood Mac Rumours LP 1977 Warner Bros. 12\" 33 RPM Vinyl K 56344\n\n\u00a316.08 + \u00a32.94 postage \u00b7 Used\n\nView on eBayChe"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: All copies list shown, cheapest first",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: copies without a full UK price get no verdict and say why",
+  "[{'partial': True, 'pill': False, 'price': '\u00a37.37 + postage', 'sub': 'Ships from US: import fees or VAT may be added at checkout, postage not shown'}, {'partial': True, 'pill': False, 'price': '\u00a39.21 + postage', 'sub': 'Ships from US: import fees or VAT may be added at checkout, postage not shown'},"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: recorded live answer has overseas copies, all flagged",
+  "39"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: Show all copies reveals the rest",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: footnote doesn't claim every price includes postage when some don't",
+  "eBay prices include UK postage, except copies marked \u201cpostage not shown\u201d, overseas sellers (import fees or VAT may be added) and auctions."
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: eBay results no overflow",
+  "0"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: eBay results tap targets >= 44px",
+  "[]"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: eBay results nothing clipped",
+  "[]"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: eBay results no word cut in half",
+  "[]"
+ ],
+ [
+  "PASS",
   "pixel-8-412x915: eBay server down -> honest note, link still offered",
-  "Couldn't load eBay UK just now. Tap eBay UK below to search it yourself."
+  "Couldn't load eBay UK just now. Tap eBay UK under Other shops to search it yourself."
  ],
  [
   "PASS",
   "pixel-8-412x915: 429 shows friendly slow-down + countdown",
-  "SLOW DOWN\n\nDiscogs is asking us to slow down. Try again in 60 seconds. The shop links below still work.\n\nTRY AGAIN IN 60S"
+  "Too many searches\n\nDiscogs is asking us to slow down. Try again in 60 seconds. The shop links below still work.\n\nTry again in 60s"
  ],
  [
   "PASS",
@@ -826,8 +1671,23 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: offline message",
+  "pixel-8-412x915: offline message + offline note in header",
   ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: offline state no horizontal overflow",
+  "[412, 412]"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: logo returns to the opening screen with recent searches",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: opening screen with long recent searches: no horizontal overflow",
+  "[412, 412]"
  ],
  [
   "PASS",
@@ -841,8 +1701,8 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: source chip says Live \u00b7 Discogs",
-  "LIVE \u00b7 DISCOGS + EBAY"
+  "galaxy-s24-ultra-480x1040: no LIVE badge / BIN A-Z / Dig wording; offline note hidden while online",
+  "Bin Raider\nFind the cheapest vinyl in the UK, postage included\n\nWe compare second-hand records on eBay and Discogs and t"
  ],
  [
   "PASS",
@@ -851,12 +1711,17 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: empty state has 3 example digs",
+  "galaxy-s24-ultra-480x1040: opening screen: value line, search box first, 7 popular searches, How it works",
   ""
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: header chip doesn't cover the logo",
+  "galaxy-s24-ultra-480x1040: header info button doesn't cover the logo",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: bottom tabs Search / Saved / Price check / Settings with icons",
   ""
  ],
  [
@@ -866,27 +1731,32 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: want view (fresh load) no horizontal overflow",
+  "galaxy-s24-ultra-480x1040: home: no word cut in half",
+  "[]"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: saved view (fresh load, old #want link) shows and has no horizontal overflow",
   "0"
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: calc view (fresh load) no horizontal overflow",
+  "galaxy-s24-ultra-480x1040: check view (fresh load, old #calc link) shows and has no horizontal overflow",
   "0"
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: set view (fresh load) no horizontal overflow",
+  "galaxy-s24-ultra-480x1040: settings view (fresh load, old #set link) shows and has no horizontal overflow",
   "0"
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: example dig fills the search box",
+  "galaxy-s24-ultra-480x1040: popular search fills the search box",
   ""
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: 5 Discogs pressings shown",
+  "galaxy-s24-ultra-480x1040: 5 Discogs versions shown",
   "5"
  ],
  [
@@ -901,17 +1771,17 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: pressings sorted cheapest first, real fixture prices",
-  "['\u00a321.17', '\u00a323.25', '\u00a324.50', '\u00a329.50', '\u00a3101.25']"
+  "galaxy-s24-ultra-480x1040: versions sorted cheapest first, real fixture prices, marked est.",
+  "['\u00a321.17 est.', '\u00a323.25 est.', '\u00a324.50 est.', '\u00a329.50 est.', '\u00a3101.25 est.']"
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: pick shows lowest listed now",
-  ""
+  "galaxy-s24-ultra-480x1040: cheapest copy card: Discogs total marked est., estimated postage spelled out",
+  "Dummy\nDummy\n\nPortishead\n\nVinyl LP\n\n282 copies on Discogs\n\nSave\nUsual price\nNot enough sales to judge\nCheapest copy\nNot enough sales to judge\n\n\u00a321.17 est.\n\nIncludes about \u00a34.50 postage\u00a0(est.)\n\n2000 \u00b7 E"
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: honest count label per pressing",
+  "galaxy-s24-ultra-480x1040: honest count label per version",
   ""
  ],
  [
@@ -921,22 +1791,27 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: no verdict stamps without a reference",
+  "galaxy-s24-ultra-480x1040: no verdicts without a usual price",
   ""
  ],
  [
   "PASS",
   "galaxy-s24-ultra-480x1040: eBay unavailable note keeps the link",
+  "Couldn't load eBay UK just now. Tap eBay UK under Other shops to search it yourself."
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: footnote: Discogs estimate + VAT note, no blanket 'every price includes postage'",
   ""
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: no price history / mock UI",
+  "galaxy-s24-ultra-480x1040: no mock UI",
   ""
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: 18 shop divider cards",
+  "galaxy-s24-ultra-480x1040: 18 other-shop links",
   "18"
  ],
  [
@@ -951,7 +1826,12 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: more-pressings link",
+  "galaxy-s24-ultra-480x1040: more-versions link",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: Check other shops jump link",
   ""
  ],
  [
@@ -966,7 +1846,12 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: no clipped text in stickers/stamps/titles/buttons",
+  "galaxy-s24-ultra-480x1040: no clipped text in prices/labels/titles/buttons/tabs",
+  "[]"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: results: no word cut in half",
   "[]"
  ],
  [
@@ -976,33 +1861,48 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: Check deal opens calculator with lowest price",
+  "galaxy-s24-ultra-480x1040: Check this price opens Price check with the item price",
   ""
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: calculator maths 12+3.50 vs 20 -> 78 good",
-  "TOTAL\n\u00a315.50\nINCL. \u00a33.50 POSTAGE\nGOOD DEAL\n78/100\n\u00a34.50 (22%) under the going rate (\u00a320.00 for a VG+ copy).\nGood deal at"
+  "galaxy-s24-ultra-480x1040: price check maths 12 + 3.50 vs 20 -> \u00a315.50, Good deal",
+  "Price with postage\n\u00a315.50\nincludes \u00a33.50 postage\nGood deal\nOverpriced\nFair\nGood deal\n\n\u00a34.50 (22%) less than the usual price (\u00a320.00 for a copy in very good (vg+"
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: calc no horizontal overflow",
+  "galaxy-s24-ultra-480x1040: price check 19 + 3.50 vs 20 -> Overpriced",
+  "Price with postage\n\u00a322.50\nincludes \u00a33.50 postage\nOverpriced\nOverpriced\nFair\nGood deal\n\n\u00a32.50 (13%) more than the usual p"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: price check 16 + 3.50 vs 20 -> Fair price",
   ""
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: Want adds to wantlist",
+  "galaxy-s24-ultra-480x1040: condition picker uses plain words first",
   ""
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: Check prices flags item below \u00a3100 target",
+  "galaxy-s24-ultra-480x1040: price check no horizontal overflow",
   ""
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: wantlist says where the price is from",
-  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHE"
+  "galaxy-s24-ultra-480x1040: Save adds the album to Saved",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: Check prices flags an album under its \u00a3100 price",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: Saved says where the price is from (est. for Discogs)",
+  "Massive Attack Blue Lines\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 just now\n\nYour price\n\u00a3100.00\nUnder your price\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nView on Discogs\nSearch\nChange pr"
  ],
  [
   "PASS",
@@ -1011,7 +1911,7 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: hit shows Buy on Discogs link",
+  "galaxy-s24-ultra-480x1040: hit shows View on Discogs link",
   ""
  ],
  [
@@ -1027,16 +1927,41 @@
  [
   "PASS",
   "galaxy-s24-ultra-480x1040: history shows drop since first reading",
-  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHEAD DUMMY\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a319.00\nDown"
+  "Massive Attack Blue Lines\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 just now\n\nYour price\n\u00a3100.00\nUnder your price\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nView on Discogs\nSearch\nChange price\nRemove\nPortishead Dummy\n\nCheapest \u00a321.17 est. (estimated postage) on Discogs \u00b7 jus"
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: wantlist survives reload (saved on device)",
+  "galaxy-s24-ultra-480x1040: Change price opens an inline \u00a3 field (no prompt box)",
   ""
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: wantlist no horizontal overflow",
+  "galaxy-s24-ultra-480x1040: new price saved",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: saved albums survive reload (kept on the phone)",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: Saved no horizontal overflow",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: Saved tap targets >= 44px",
+  "[]"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: Settings explains what each price includes",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: Settings uses plain wording",
   ""
  ],
  [
@@ -1051,43 +1976,108 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: suggested VG+ price labelled",
+  "galaxy-s24-ultra-480x1040: suggested price labelled",
   ""
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: verdict stamps on all 5 pressings",
+  "galaxy-s24-ultra-480x1040: price labels on all 5 versions",
   "5"
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: \u00a321.17 delivered vs \u00a324.68 VG+ stamped Good (68)",
+  "galaxy-s24-ultra-480x1040: usual price = suggested + same postage estimate (\u00a329.18 est.); \u00a321.17 est. is a Good deal",
+  "Usual price\n\u00a329.18 est.\nDiscogs suggested price for a very good copy (\u00a324.68)\nplus about \u00a34.50 postage (est.)"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: only three verdict labels used",
   ""
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: results with stamps no overflow",
+  "galaxy-s24-ultra-480x1040: results with labels no overflow",
   "0"
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: stamps not clipped",
-  "0"
+  "galaxy-s24-ultra-480x1040: labels not clipped",
+  "[]"
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: free tier locks stamps except best",
+  "galaxy-s24-ultra-480x1040: free tier locks labels except the cheapest",
   "4"
  ],
  [
   "PASS",
+  "galaxy-s24-ultra-480x1040: results header: real Apple artwork, title Rumours, artist, Save",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: Usual price card on the all-in basis",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: Cheapest copy card: verdict, 'less than the usual price \u00b7 postage included', View on eBay",
+  "Cheapest copy\nGood deal\n\n\u00a319.02\n\n\u00a34.88 less than the usual price \u00b7 postage\u00a0included\n\nFleetwood Mac Rumours LP 1977 Warner Bros. 12\" 33 RPM Vinyl K 56344\n\n\u00a316.08 + \u00a32.94 postage \u00b7 Used\n\nView on eBayChe"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: All copies list shown, cheapest first",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: copies without a full UK price get no verdict and say why",
+  "[{'partial': True, 'pill': False, 'price': '\u00a37.37 + postage', 'sub': 'Ships from US: import fees or VAT may be added at checkout, postage not shown'}, {'partial': True, 'pill': False, 'price': '\u00a39.21 + postage', 'sub': 'Ships from US: import fees or VAT may be added at checkout, postage not shown'},"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: recorded live answer has overseas copies, all flagged",
+  "39"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: Show all copies reveals the rest",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: footnote doesn't claim every price includes postage when some don't",
+  "eBay prices include UK postage, except copies marked \u201cpostage not shown\u201d, overseas sellers (import fees or VAT may be added) and auctions."
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: eBay results no overflow",
+  "0"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: eBay results tap targets >= 44px",
+  "[]"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: eBay results nothing clipped",
+  "[]"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: eBay results no word cut in half",
+  "[]"
+ ],
+ [
+  "PASS",
   "galaxy-s24-ultra-480x1040: eBay server down -> honest note, link still offered",
-  "Couldn't load eBay UK just now. Tap eBay UK below to search it yourself."
+  "Couldn't load eBay UK just now. Tap eBay UK under Other shops to search it yourself."
  ],
  [
   "PASS",
   "galaxy-s24-ultra-480x1040: 429 shows friendly slow-down + countdown",
-  "SLOW DOWN\n\nDiscogs is asking us to slow down. Try again in 60 seconds. The shop links below still work.\n\nTRY AGAIN IN 60S"
+  "Too many searches\n\nDiscogs is asking us to slow down. Try again in 60 seconds. The shop links below still work.\n\nTry again in 60s"
  ],
  [
   "PASS",
@@ -1106,8 +2096,23 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: offline message",
+  "galaxy-s24-ultra-480x1040: offline message + offline note in header",
   ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: offline state no horizontal overflow",
+  "[480, 480]"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: logo returns to the opening screen with recent searches",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: opening screen with long recent searches: no horizontal overflow",
+  "[480, 480]"
  ],
  [
   "PASS",
@@ -1118,6 +2123,11 @@
   "PASS",
   "galaxy-s24-ultra-480x1040: no JS errors",
   ""
+ ],
+ [
+  "PASS",
+  "no font files downloaded on first load",
+  "0"
  ],
  [
   "PASS",
@@ -1141,42 +2151,57 @@
  ],
  [
   "PASS",
+  "asset icons/mark.svg served",
+  "200"
+ ],
+ [
+  "PASS",
   "asset sw.js served",
   "200"
  ],
  [
   "PASS",
-  "asset fonts/ArchivoBlack-Regular.ttf served",
+  "asset css/app.css served",
   "200"
  ],
  [
   "PASS",
-  "asset fonts/IBMPlexMono-Regular.ttf served",
-  "200"
+  "old font fonts/ArchivoBlack-Regular.ttf gone from the shell",
+  "404"
  ],
  [
   "PASS",
-  "asset fonts/IBMPlexMono-Bold.ttf served",
-  "200"
+  "old font fonts/IBMPlexMono-Bold.ttf gone from the shell",
+  "404"
  ],
  [
   "PASS",
-  "asset fonts/OFL-IBMPlexMono.txt served",
-  "200"
- ],
- [
-  "PASS",
-  "sw cache name is 0.4.1",
+  "sw cache name is 0.5.0 and caches no fonts",
   ""
  ],
  [
   "PASS",
-  "mono font loaded",
+  "system font stack (Roboto on Android)",
+  "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Liberation Sans\", sans-serif"
+ ],
+ [
+  "PASS",
+  "primary button: near-black text on orange",
   ""
  ],
  [
   "PASS",
   "no Hark branding in app",
   ""
+ ],
+ [
+  "PASS",
+  "one h1 on the page",
+  ""
+ ],
+ [
+  "PASS",
+  "reduced motion: no transitions",
+  "['0s', '0s']"
  ]
 ]

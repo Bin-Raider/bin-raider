@@ -16,7 +16,11 @@ t("total = price + postage", () => assert.strictEqual(Deal.evaluate({ price: "12
 t("£ and commas parsed", () => assert.strictEqual(Deal.evaluate({ price: "£1,012.00", postage: "", reference: 900 }).total, 1012));
 t("negative postage treated as 0", () => assert.strictEqual(Deal.evaluate({ price: 10, postage: -5, reference: 20 }).total, 10));
 t("grade adjusts reference (VG = 0.65x)", () => assert.strictEqual(Deal.evaluate({ price: 10, reference: 20, grade: "VG" }).adjustedReference, 13));
-t("verdict bands", () => { assert.strictEqual(Deal.verdict(85).key, "steal"); assert.strictEqual(Deal.verdict(62).key, "good"); assert.strictEqual(Deal.verdict(50).key, "fair"); assert.strictEqual(Deal.verdict(30).key, "steep"); assert.strictEqual(Deal.verdict(10).key, "pricey"); });
+t("verdict: three levels, plain labels", () => { assert.deepStrictEqual([95, 62, 50, 38, 10].map(x => Deal.verdict(x).label), ["Good deal", "Good deal", "Fair price", "Fair price", "Overpriced"]); assert.deepStrictEqual([100, 0].map(x => Deal.verdict(x).key), ["good", "over"]); });
+t("verdict cut-offs: 62 good / 61 fair / 38 fair / 37 overpriced", () => { assert.strictEqual(Deal.verdict(62).key, "good"); assert.strictEqual(Deal.verdict(61).key, "fair"); assert.strictEqual(Deal.verdict(38).key, "fair"); assert.strictEqual(Deal.verdict(37).key, "over"); assert.strictEqual(Deal.GOOD_AT, 62); assert.strictEqual(Deal.OVER_BELOW, 38); });
+t("verdict in price terms: ~10% under = good, at usual = fair, ~10% over = overpriced", () => { assert.strictEqual(Deal.evaluate({ price: 18, reference: 20 }).verdict.key, "good"); assert.strictEqual(Deal.evaluate({ price: 20, reference: 20 }).verdict.key, "fair"); assert.strictEqual(Deal.evaluate({ price: 21.5, reference: 20 }).verdict.key, "fair"); assert.strictEqual(Deal.evaluate({ price: 22.5, reference: 20 }).verdict.key, "over"); });
+t("no reference -> 'Not enough sales to judge'", () => { assert.strictEqual(Deal.verdict(null).key, "none"); assert.strictEqual(Deal.verdict(null).label, "Not enough sales to judge"); });
+t("condition labels: plain words first, grade second", () => { assert.strictEqual(Deal.GRADES.find(g => g.id === "VG+").label, "Very good (VG+)"); Deal.GRADES.forEach(g => assert.ok(/^[A-Z][a-z].*\(.+\)$/.test(g.label), g.label)); });
 t("good-deal-below price scores 62", () => { const r = Deal.evaluate({ price: 1, reference: 20 }); assert.strictEqual(Deal.score(r.goodDealBelow, 20) >= 62, true); });
 t("empty price -> error", () => assert.strictEqual(Deal.evaluate({ price: "", reference: 20 }).ok, false));
 t("gbp formatting", () => { assert.strictEqual(Deal.gbp(3.5), "£3.50"); assert.strictEqual(Deal.gbp(null), "–"); });
@@ -84,7 +88,7 @@ const fresh = () => { Data.clearCache(); Data._resetLimiter(); calls = []; mode 
   const t = await Data.search("Portishead Dummy", { keys: { discogsToken: "TKN" } });
   await at("token: Authorization: Discogs token=… on every call", () => calls.forEach(c => assert.strictEqual(c.headers.Authorization, "Discogs token=TKN")));
   await at("token: 5 price_suggestions calls", () => assert.strictEqual(calls.filter(c => c.url.includes("/price_suggestions/")).length, 5));
-  await at("token: suggested VG+ used as reference and scored", () => { assert.strictEqual(t.cheapest.suggestedVgPlus.value, 24.68); assert.strictEqual(t.cheapest.reference, 24.68); assert.strictEqual(t.cheapest.score, Deal.score(16.67, 24.68)); assert.strictEqual(t.cheapest.verdict.key, "steal"); });
+  await at("token: suggested VG+ used as reference and scored", () => { assert.strictEqual(t.cheapest.suggestedVgPlus.value, 24.68); assert.strictEqual(t.cheapest.reference, 24.68); assert.strictEqual(t.cheapest.score, Deal.score(16.67, 24.68)); assert.strictEqual(t.cheapest.verdict.key, "good"); });
   await at("token and no-token results cached separately", () => assert.ok(calls.length > 0));
   await at("eBay token in Node/web without proxy -> needs-app note, no eBay call", async () => { fresh(); const e = await Data.search("x y", { keys: { ebayToken: "E" } }); assert.strictEqual(e.ebayStatus, "needs-app"); assert.ok(!calls.some(c => c.url.includes("ebay"))); });
 
@@ -112,7 +116,7 @@ const fresh = () => { Data.clearCache(); Data._resetLimiter(); calls = []; mode 
   });
 
   await at("eBay Browse parser (doc-shaped sample)", () => {
-    const e = Data.parseEbay({ itemSummaries: [{ itemId: "v1|1|0", title: "Portishead Dummy LP", price: { value: "18.99", currency: "GBP" }, shippingOptions: [{ shippingCost: { value: "3.20", currency: "GBP" } }], condition: "Used", itemWebUrl: "https://www.ebay.co.uk/itm/1", itemLocation: { country: "GB" } }, { itemId: "v1|2|0", title: "no ship", price: { value: "9.00" }, itemWebUrl: "https://www.ebay.co.uk/itm/2" }] }, { epnCampaign: "123" });
+    const e = Data.parseEbay({ itemSummaries: [{ itemId: "v1|1|0", title: "Portishead Dummy LP", price: { value: "18.99", currency: "GBP" }, shippingOptions: [{ shippingCostType: "FIXED", shippingCost: { value: "3.20", currency: "GBP" } }], condition: "Used", itemWebUrl: "https://www.ebay.co.uk/itm/1", itemLocation: { country: "GB" } }, { itemId: "v1|2|0", title: "no ship", price: { value: "9.00" }, itemWebUrl: "https://www.ebay.co.uk/itm/2" }] }, { epnCampaign: "123" });
     assert.strictEqual(e.length, 2); assert.strictEqual(e[0].price, 18.99); assert.strictEqual(e[0].postage, 3.2); assert.strictEqual(e[1].postageKnown, false); assert.ok(e[0].url.includes("campid=123"));
   });
   await at("market value: median LP total, skips singles/CDs", () => {
@@ -121,10 +125,12 @@ const fresh = () => { Data.clearCache(); Data._resetLimiter(); calls = []; mode 
     assert.strictEqual(m.value, 18); assert.strictEqual(m.count, 3);
     assert.strictEqual(Data.marketValue([L("a LP", 1, 1)]), null);
   });
-  await at("config: proxyBase points at the listings server, UA set", () => { assert.strictEqual(SHIPPED_PROXY, "https://bin-raider-listings.pennyfar.workers.dev"); assert.ok(/^BinRaider\/0\.4 /.test(Data.config.userAgent)); });
+  await at("config: proxyBase points at the listings server, UA set", () => { assert.strictEqual(SHIPPED_PROXY, "https://bin-raider-listings.pennyfar.workers.dev"); assert.ok(/^BinRaider\/0\.5 /.test(Data.config.userAgent)); });
   await at("no mock search exported", () => { assert.strictEqual(Data.mockSearch, undefined); });
   await at("capacitor config enables CapacitorHttp", () => assert.strictEqual(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "capacitor.config.json"))).plugins.CapacitorHttp.enabled, true));
-  await at("version 0.4.1 everywhere", () => { assert.strictEqual(require("../package.json").version, "0.4.1"); assert.ok(fs.readFileSync(path.join(__dirname, "../www/sw.js"), "utf8").includes("binraider-0.4.1")); assert.ok(fs.readFileSync(path.join(__dirname, "../www/index.html"), "utf8").includes("Bin Raider 0.4.1")); assert.ok(/versionName "0\.4\.1"/.test(fs.readFileSync(path.join(__dirname, "../android/app/build.gradle"), "utf8"))); });
+  await at("version 0.5.0 everywhere", () => { assert.strictEqual(require("../package.json").version, "0.5.0"); assert.strictEqual(Data.config.version, "0.5.0"); assert.ok(fs.readFileSync(path.join(__dirname, "../www/sw.js"), "utf8").includes("binraider-0.5.0")); assert.ok(fs.readFileSync(path.join(__dirname, "../www/index.html"), "utf8").includes("Bin Raider 0.5.0")); const g = fs.readFileSync(path.join(__dirname, "../android/app/build.gradle"), "utf8"); assert.ok(/versionName "0\.5\.0"/.test(g)); assert.ok(/versionCode 6\b/.test(g)); });
+  await at("no bundled fonts: shell and service worker use the system font", () => { assert.ok(!fs.existsSync(path.join(__dirname, "../www/fonts"))); const css = fs.readFileSync(path.join(__dirname, "../www/css/app.css"), "utf8"); assert.ok(!/@font-face|Archivo|Plex/.test(css)); assert.ok(/Roboto/.test(css)); assert.ok(!/fonts\//.test(fs.readFileSync(path.join(__dirname, "../www/sw.js"), "utf8"))); assert.ok(!/fonts\//.test(fs.readFileSync(path.join(__dirname, "../www/index.html"), "utf8"))); });
+  await at("plain wording: no old jargon in the shell", () => { const h = fs.readFileSync(path.join(__dirname, "../www/index.html"), "utf8") + fs.readFileSync(path.join(__dirname, "../www/js/app.js"), "utf8"); ["Wantlist", "Going rate", "going rate", "BIN</span>", "Dig the bins", "Live · Discogs", "Steal", "Bit steep", "Below target", "Lowest now"].forEach(w => assert.ok(!h.includes(w), w)); assert.ok(!/>\s*Dig\s*</.test(h)); });
   // 0.4: price history + alerts
   await at("history: one point per hour, newest replaces", () => { let h = Deal.addPoint([], 0, 20); h = Deal.addPoint(h, 1800000, 19); assert.deepStrictEqual(h, [{ t: 1800000, v: 19 }]); h = Deal.addPoint(h, 9000000, 18.555); assert.strictEqual(h.length, 2); assert.strictEqual(h[1].v, 18.56); });
   await at("history: ignores missing prices, keeps newest 90", () => { assert.deepStrictEqual(Deal.addPoint([{ t: 0, v: 5 }], 1e9, null), [{ t: 0, v: 5 }]); let h = []; for (let i = 0; i < 100; i++) h = Deal.addPoint(h, i * 4e6, i); assert.strictEqual(h.length, 90); assert.strictEqual(h[0].v, 10); });
@@ -157,7 +163,7 @@ const fresh = () => { Data.clearCache(); Data._resetLimiter(); calls = []; mode 
   await at("eBay live list: filters sent, unrelated + over-max rows dropped, empty eBay answer is not an error", async () => {
     Data.clearCache(); Data._resetLimiter(); calls = []; mode = "401"; Data.config.proxyBase = "https://proxy.test"; Data.config.discogsViaProxy = false;
     const saved = global.fetch; let ebayUrl = null;
-    const item = (t, p, s, c) => ({ itemId: t, title: t, price: { value: String(p) }, shippingOptions: [{ shippingCost: { value: String(s) } }], condition: c, itemWebUrl: "https://www.ebay.co.uk/itm/" + p });
+    const item = (t, p, s, c) => ({ itemId: t, title: t, price: { value: String(p) }, shippingOptions: [{ shippingCostType: "FIXED", shippingCost: { value: String(s) } }], condition: c, itemWebUrl: "https://www.ebay.co.uk/itm/" + p });
     global.fetch = async (url, opts) => {
       if (url.startsWith("https://proxy.test/buy/")) { ebayUrl = url; return res(200, /zzqq/.test(url) ? { itemSummaries: [] } : { itemSummaries: [item("Bob Dylan Real Live LP", 9, 3, "New"), item("Fleetwood Mac Rumours LP", 15, 3, "New"), item("Fleetwood Mac Rumours 1977 LP", 18, 4, "New"), item("Fleetwood Mac - Rumours vinyl", 19, 4, "New")] }); }
       if (url.includes("itunes")) return res(200, { results: [] });
@@ -178,6 +184,41 @@ const fresh = () => { Data.clearCache(); Data._resetLimiter(); calls = []; mode 
     const f = new URL(u).searchParams.get("filter");
     assert.ok(f.includes("buyingOptions:{FIXED_PRICE}"), f); assert.ok(f.includes("conditions:{USED}"), f); assert.ok(f.includes("itemLocationCountry:GB"), f);
   });
+  // ---- 0.5: every price is what a UK buyer pays ----
+  const ITEM = (o) => Object.assign({ itemId: "i" + Math.random(), title: "Fleetwood Mac Rumours LP", price: { value: "15.00", currency: "GBP" }, buyingOptions: ["FIXED_PRICE"], itemWebUrl: "https://www.ebay.co.uk/itm/1", itemLocation: { country: "GB" }, shippingOptions: [{ shippingCostType: "FIXED", shippingCost: { value: "3.00", currency: "GBP" } }] }, o);
+  await at("eBay postage: FIXED UK shippingCost is used (cheapest FIXED option)", () => { const p = Data.ukPostage([{ shippingCostType: "FIXED", shippingCost: { value: "3.44" } }, { shippingCostType: "FIXED", shippingCost: { value: "2.94" } }]); assert.strictEqual(p.cost, 2.94); assert.strictEqual(p.type, "FIXED"); });
+  await at("eBay postage: CALCULATED or missing postage is unknown, never 0", () => { const e = Data.parseEbay({ itemSummaries: [ITEM({ shippingOptions: [{ shippingCostType: "CALCULATED", shippingCost: { value: "14.37" } }] }), ITEM({ shippingOptions: undefined })] }); e.forEach(x => { assert.strictEqual(x.postageKnown, false); assert.strictEqual(x.postage, null); assert.strictEqual(x.allIn, false); }); assert.strictEqual(e[0].postageType, "CALCULATED"); });
+  await at("Buyer Protection fee: table matches live API prices for private sellers (£20 -> £21.50, £18 -> £19.36)", () => { assert.strictEqual(Data.buyerProtectionFee(20), 1.5); assert.strictEqual(Data.buyerProtectionFee(18), 1.36); assert.strictEqual(Data.buyerProtectionFee(100), 4.7); assert.strictEqual(Data.buyerProtectionFee(0), 0); });
+  await at("Buyer Protection fee is not added again (API price already includes it)", () => { const e = Data.parseEbay({ itemSummaries: [ITEM({ price: { value: "21.50", currency: "GBP" }, seller: { sellerAccountType: "INDIVIDUAL" } }), ITEM({ price: { value: "21.99", currency: "GBP" }, seller: { sellerAccountType: "BUSINESS" } })] }); assert.strictEqual(e[0].price, 21.5); assert.strictEqual(e[0].sellerType, "INDIVIDUAL"); assert.strictEqual(e[1].price, 21.99); });
+  await at("recorded live eBay answer: private-seller prices carry the fee (price = round seller price + fee)", () => { const d = FIX("ebay-rumours-live.json"); const ind = d.itemSummaries.filter(i => i.seller && i.seller.sellerAccountType === "INDIVIDUAL"); assert.ok(ind.length > 5); const withFee = ind.filter(i => { const v = parseFloat(i.price.value); for (let p = 0.5; p < v; p += 0.5) if (Math.abs(p + Data.buyerProtectionFee(p) - v) <= 0.011) return true; return false; }); assert.ok(withFee.length / ind.length >= 0.7, withFee.length + "/" + ind.length); });
+  await at("non-UK sellers: flagged, not all-in (import fees / VAT unknown)", () => { const e = Data.parseEbay({ itemSummaries: [ITEM({ itemLocation: { country: "US" }, price: { value: "5.53", currency: "GBP", convertedFromValue: "7.20", convertedFromCurrency: "USD" } })] }); assert.strictEqual(e[0].abroad, true); assert.strictEqual(e[0].country, "US"); assert.strictEqual(e[0].converted, true); assert.strictEqual(e[0].allIn, false); });
+  await at("auction without Buy It Now: current bid is not an all-in price", () => { const e = Data.parseEbay({ itemSummaries: [ITEM({ buyingOptions: ["AUCTION"], currentBidPrice: { value: "4.84" }, price: { value: "4.84" } }), ITEM({ buyingOptions: ["FIXED_PRICE", "AUCTION"], currentBidPrice: { value: "4.84" }, price: { value: "16.08" } })] }); assert.strictEqual(e[0].auction, true); assert.strictEqual(e[0].allIn, false); assert.strictEqual(e[1].auction, false); assert.strictEqual(e[1].price, 16.08); assert.strictEqual(e[1].allIn, true); });
+  await at("usual price only counts all-in copies", () => { const L = (p, s, allIn) => ({ title: "Rumours LP", price: p, postage: s, allIn }); const m = Data.marketValue([L(10, 3, true), L(15, 3, true), L(20, 4, true), L(1, null, false), L(2, 9, false)]); assert.strictEqual(m.value, 18); assert.strictEqual(m.count, 3); assert.strictEqual(m.low, 13); });
+  await at("search: unknown-postage, overseas and auction copies get no verdict and are never the cheapest", async () => {
+    Data.clearCache(); Data._resetLimiter(); mode = "401"; Data.config.proxyBase = "https://proxy.test"; const saved = global.fetch;
+    global.fetch = async (url, opts) => { if (url.startsWith("https://proxy.test/buy/")) return res(200, { itemSummaries: [ITEM({ title: "Fleetwood Mac Rumours LP calc", price: { value: "8.00" }, shippingOptions: [{ shippingCostType: "CALCULATED", shippingCost: { value: "1.00" } }] }), ITEM({ title: "Fleetwood Mac Rumours LP abroad", price: { value: "9.00" }, itemLocation: { country: "PL" }, shippingOptions: [{ shippingCostType: "FIXED", shippingCost: { value: "1.00" } }] }), ITEM({ title: "Fleetwood Mac Rumours LP auction", buyingOptions: ["AUCTION"], price: { value: "1.00" } }), ITEM({ title: "Fleetwood Mac Rumours LP a", price: { value: "15.00" } }), ITEM({ title: "Fleetwood Mac Rumours LP b", price: { value: "17.00" } }), ITEM({ title: "Fleetwood Mac Rumours LP c", price: { value: "19.00" } })] }); if (url.includes("itunes")) return res(200, { results: [] }); return saved(url, opts); };
+    let x; try { x = await Data.search("Fleetwood Mac Rumours", {}); } finally { global.fetch = saved; Data.config.proxyBase = ""; mode = "ok"; }
+    assert.strictEqual(x.best.total, 18); assert.strictEqual(x.best.est, false);
+    assert.strictEqual(x.market.value, 20); assert.strictEqual(x.market.count, 3);
+    const bad = x.ebay.filter(l => !l.allIn); assert.strictEqual(bad.length, 3); bad.forEach(l => { assert.strictEqual(l.score, null); assert.strictEqual(l.verdict.key, "none"); });
+    assert.deepStrictEqual(x.ebay.slice(0, 3).map(l => l.allIn), [true, true, true]);
+  });
+  await at("recorded live worldwide answer: verdicts only on UK all-in copies; usual price on the same basis", async () => {
+    Data.clearCache(); Data._resetLimiter(); mode = "401"; Data.config.proxyBase = "https://proxy.test"; const saved = global.fetch;
+    global.fetch = async (url, opts) => { if (url.startsWith("https://proxy.test/buy/")) return res(200, FIX("ebay-rumours-worldwide-live.json")); if (url.includes("itunes")) return res(200, { results: [] }); return saved(url, opts); };
+    let x; try { x = await Data.search("Fleetwood Mac Rumours", {}); } finally { global.fetch = saved; Data.config.proxyBase = ""; mode = "ok"; }
+    assert.ok(x.ebay.some(l => l.abroad), "fixture has overseas copies");
+    x.ebay.forEach(l => { if (l.score != null) assert.ok(l.allIn && !l.abroad && l.postageType === "FIXED", l.title); });
+    const allIn = x.ebay.filter(l => l.allIn); assert.strictEqual(x.best.total, allIn[0].total);
+    assert.strictEqual(x.market.count, allIn.length); assert.strictEqual(x.market.low, allIn[0].total);
+  });
+  await at("Discogs totals are marked as estimates, and the suggested price gets the same postage estimate", async () => {
+    Data.config.discogsPostEst = 4.5; Data.clearCache(); Data._resetLimiter(); calls = []; mode = "ok";
+    let x; try { x = await Data.search("Portishead Dummy", { keys: { discogsToken: "TKN" } }); } finally { Data.config.discogsPostEst = 0; }
+    assert.strictEqual(x.cheapest.total, 21.17); assert.strictEqual(x.cheapest.est, true); assert.strictEqual(x.best.est, true); assert.strictEqual(x.best.source, "Discogs");
+    assert.strictEqual(x.cheapest.reference, 29.18); assert.strictEqual(x.cheapest.score, Deal.score(21.17, 29.18));
+  });
+  await at("'postage included' copy only where it is true", () => { const js = fs.readFileSync(path.join(__dirname, "../www/js/app.js"), "utf8"); const lines = js.split("\n").filter(l => /postage( |\\u00a0)included/i.test(l) && !/^\s*\/\//.test(l)); assert.ok(lines.length >= 4, "found " + lines.length); lines.forEach(l => assert.ok(/isEbay|allIn|partial|res\.market|UK sellers|usual price|good deal is|A good deal/i.test(l), l.trim().slice(0, 120))); });
   await at("no Hark branding in www", () => { const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(path.join(d, f.name)) : [path.join(d, f.name)]); walk(path.join(__dirname, "../www")).filter(f => !/\.(png|ttf|woff2?)$/.test(f)).forEach(f => assert.ok(!/hark/i.test(fs.readFileSync(f, "utf8")), f)); });
 
   console.log(out.join("\n")); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

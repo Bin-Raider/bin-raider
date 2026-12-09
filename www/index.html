@@ -4,171 +4,199 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bin Raider</title>
-  <meta name="description" content="Find second-hand vinyl across UK shops and marketplaces, with live Discogs prices and a deal score.">
-  <meta name="theme-color" content="#F3E9D7">
+  <meta name="description" content="Find the cheapest second-hand vinyl in the UK, postage included, and see if it's a good deal.">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="preload" href="fonts/IBMPlexMono-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  </svg>
+
   <header class="topbar">
-    <h1 class="brand"><img src="icons/mark.svg" alt="" width="30" height="30"><span class="word">BIN RAIDER</span></h1>
-    <span id="srcChip" class="src-chip" role="status"><i aria-hidden="true"></i>Live · Discogs + eBay</span>
+    <h1 class="brand"><button type="button" id="homeBtn" class="brand-btn" aria-label="Bin Raider, back to the start"><img src="icons/mark.svg" alt="" width="34" height="34"><span class="word">Bin Raider</span></button></h1>
+    <span id="srcChip" class="src-chip" role="status" hidden><i aria-hidden="true"></i><span>Offline</span></span>
+    <button type="button" id="infoBtn" class="icon-btn" aria-label="Where prices come from"><svg aria-hidden="true"><use href="#i-info"/></svg></button>
   </header>
 
   <main id="main">
-    <!-- DIG -->
-    <section id="view-dig" class="view active" aria-label="Search">
-      <form id="searchForm" class="bin-header" autocomplete="off" role="search">
-        <div class="bin-tag" aria-hidden="true"><span>BIN</span><b>A–Z</b></div>
-        <label for="q" class="bin-label">Dig the bins</label>
-        <div class="tape-row">
-          <input id="q" name="q" type="search" placeholder="ARTIST + ALBUM" enterkeyhint="search" required spellcheck="false">
-          <button type="submit" class="btn primary dig-btn" id="digBtn">Dig</button>
+    <!-- SEARCH -->
+    <section id="view-search" class="view active" aria-labelledby="valueLine">
+      <div id="intro" class="intro">
+        <h2 id="valueLine" class="value-line">Find the cheapest vinyl in the UK, <em>postage included</em></h2>
+        <p class="sub">We compare second-hand records on eBay and Discogs and tell you if it's a good deal.</p>
+      </div>
+      <form id="searchForm" class="search-form" autocomplete="off" role="search">
+        <label for="q" class="sr-only">Search an artist or album</label>
+        <div class="search-box">
+          <svg class="search-ic" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="q" name="q" type="search" placeholder="Search an artist or album" enterkeyhint="search" required spellcheck="false">
+          <button type="submit" class="btn primary" id="digBtn">Search</button>
         </div>
       </form>
       <details class="filters" id="filters">
-        <summary>Filters <small id="filterOn">eBay results &amp; shop links</small></summary>
+        <summary>Filters <small id="filterOn">UK sellers</small></summary>
         <div class="filter-grid">
           <label class="check"><input type="checkbox" id="fUk" checked> UK sellers only</label>
           <label class="check"><input type="checkbox" id="fBin"> Buy It Now only (eBay)</label>
-          <label class="check"><input type="checkbox" id="fVinyl" checked> Add "vinyl" to searches</label>
-          <label>Max price £ <small>(eBay: incl. postage)</small><input type="number" id="fMax" inputmode="decimal" min="0" step="1" placeholder="Any"></label>
+          <label class="check"><input type="checkbox" id="fVinyl" checked> Add "vinyl" to other shop searches</label>
+          <label>Most you'd pay £ <small>(postage included)</small><input type="number" id="fMax" inputmode="decimal" min="0" step="1" placeholder="Any"></label>
           <label>Condition
             <select id="fCond"><option value="any">Any</option><option value="used">Used</option><option value="new">New</option></select>
           </label>
         </div>
       </details>
-      <div id="recent" class="recent" role="group" aria-label="Recent searches"></div>
       <div id="srStatus" class="sr-only" role="status" aria-live="polite"></div>
 
-      <div id="empty" class="crate-label">
-        <span class="tape" aria-hidden="true"></span>
-        <p class="kicker">Today's dig · try one</p>
-        <h2 class="riso">What's in the bin?</h2>
-        <ul class="example-digs">
-          <li><button type="button" data-dig="Portishead Dummy"><span class="n">01</span><span class="t">Portishead <em>Dummy</em></span><span class="go" aria-hidden="true">→</span></button></li>
-          <li><button type="button" data-dig="Massive Attack Blue Lines"><span class="n">02</span><span class="t">Massive Attack <em>Blue Lines</em></span><span class="go" aria-hidden="true">→</span></button></li>
-          <li><button type="button" data-dig="Kate Bush Hounds of Love"><span class="n">03</span><span class="t">Kate Bush <em>Hounds of Love</em></span><span class="go" aria-hidden="true">→</span></button></li>
+      <div id="empty" class="home">
+        <div id="recent" class="chips-block" role="group" aria-labelledby="recentLbl" hidden></div>
+        <h3 class="lbl" id="popLbl">Popular searches</h3>
+        <ul class="chips popular" aria-labelledby="popLbl">
+          <li><button type="button" class="chip" data-dig="Fleetwood Mac Rumours" aria-label="Fleetwood Mac, Rumours">Rumours</button></li>
+          <li><button type="button" class="chip" data-dig="Portishead Dummy" aria-label="Portishead, Dummy">Dummy</button></li>
+          <li><button type="button" class="chip" data-dig="Kate Bush Hounds of Love" aria-label="Kate Bush, Hounds of Love">Hounds of Love</button></li>
+          <li><button type="button" class="chip" data-dig="Massive Attack Blue Lines" aria-label="Massive Attack, Blue Lines">Blue Lines</button></li>
+          <li><button type="button" class="chip" data-dig="The Beatles Abbey Road" aria-label="The Beatles, Abbey Road">Abbey Road</button></li>
+          <li><button type="button" class="chip" data-dig="Joni Mitchell Blue" aria-label="Joni Mitchell, Blue">Blue</button></li>
+          <li><button type="button" class="chip" data-dig="Radiohead OK Computer" aria-label="Radiohead, OK Computer">OK Computer</button></li>
         </ul>
-        <p class="small-print">Type an artist and album. Bin Raider shows the cheapest copies delivered on eBay UK (and Discogs when it's available) with a deal verdict, then opens the same dig on 18 UK shops and marketplaces.</p>
+        <div class="how">
+          <h3>How it works</h3>
+          <ol>
+            <li><i aria-hidden="true">1</i><span>Search for an album you want on vinyl.</span></li>
+            <li><i aria-hidden="true">2</i><span>We show every copy for sale, with postage added to the price.</span></li>
+            <li><i aria-hidden="true">3</i><span>Each copy gets a label: good deal, fair price or overpriced.</span></li>
+          </ol>
+        </div>
       </div>
 
       <div id="results" hidden>
         <div id="status" class="status" aria-live="polite"></div>
         <div id="pick"></div>
-        <div id="crate" class="crate" hidden>
-          <div class="crate-head"><h2 class="riso" id="crateTitle">Pressings</h2><span id="crateCount" class="mono-tag"></span></div>
-          <p class="crate-cap">Delivered price = cheapest copy of each pressing on Discogs now, plus about £4.50 UK postage (estimate).</p>
-          <ol id="pressings" class="pressings"></ol>
+        <div id="ebayBox"></div>
+        <div id="crate" class="list-block" hidden>
+          <div class="list-head"><h2 id="crateTitle">Versions on Discogs</h2><span id="crateCount" class="list-sub"></span></div>
+          <p class="list-cap">Cheapest copy of each version, plus about £4.50 UK postage (estimate).</p>
+          <ol id="pressings" class="copies"></ol>
           <a id="allPressings" class="more-link" target="_blank" rel="noopener" data-ext="1" hidden></a>
         </div>
-        <div id="ebayBox"></div>
-        <h2 class="riso section-title" id="digEverywhere">Dig everywhere</h2>
+        <p class="foot" id="resultsFoot">Every price includes postage.</p>
+        <h2 class="section-title" id="otherShops" tabindex="-1">Other shops</h2>
+        <p class="hint tight">These open the shop with your search already typed in.</p>
         <div id="linkGroups"></div>
       </div>
     </section>
 
-    <!-- WANTLIST -->
-    <section id="view-want" class="view" aria-label="Wantlist">
+    <!-- SAVED -->
+    <section id="view-saved" class="view" aria-labelledby="savedTitle">
       <div class="view-head">
-        <h2 class="riso">Wantlist</h2>
+        <div>
+          <h2 id="savedTitle">Saved albums</h2>
+          <p class="hint tight">We'll tell you when one drops in price.</p>
+        </div>
         <button class="btn" id="checkAll" type="button">Check prices</button>
       </div>
-      <p class="hint">Set the most you'd pay, postage included. Saved on this phone only. Tap <b>Want</b> on any result to add it, or add one here.</p>
-      <p class="hint tight premium-line"><span class="premium-tag">Premium</span> checks your wantlist when you open the app, flags anything below target and keeps a price history. Free while Bin Raider is in preview; nothing is charged.</p>
       <div id="alertBar" class="alert-bar"></div>
-      <form id="wantForm" class="panel want-add">
-        <input id="wQ" type="text" placeholder="Artist and album" required aria-label="Artist and album">
-        <input id="wT" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Max £" aria-label="Most you'd pay in pounds, postage included" required>
-        <button class="btn primary" type="submit">Add</button>
+      <form id="wantForm" class="card want-add">
+        <h3 class="card-title">Save an album</h3>
+        <label class="field wide"><span>Artist and album</span><input id="wQ" type="text" placeholder="e.g. Kate Bush Hounds of Love" required></label>
+        <label class="field"><span>Most you'd pay £ <small>(with postage)</small></span><input id="wT" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 20" required></label>
+        <button class="btn primary" type="submit">Save</button>
       </form>
       <ul id="wantlist" class="wantlist"></ul>
-      <div id="wantEmpty" class="note-card"><p>Nothing on your wantlist yet. Add one here, or tap <b>Want</b> on any pressing.</p></div>
+      <div id="wantEmpty" class="note-card"><p>Nothing saved yet. Add an album above, or tap <b>Save</b> on any search result.</p></div>
+      <p class="hint premium-line"><span class="premium-tag">Premium</span> checks your saved albums when you open the app, tells you when one drops under your price and keeps a price history. Free while Bin Raider is in preview; nothing is charged.</p>
     </section>
 
-    <!-- CALCULATOR -->
-    <section id="view-calc" class="view" aria-label="Deal calculator">
-      <h2 class="riso">Is it a deal?</h2>
-      <p class="hint">Found a copy at a fair, on Vinted or in a shop? Pop in the price and see if it's worth it.</p>
-      <form id="refForm" class="panel ref-form" role="search">
-        <label for="cAlbum">1 · Which album?</label>
+    <!-- PRICE CHECK -->
+    <section id="view-check" class="view" aria-labelledby="checkTitle">
+      <h2 id="checkTitle">Price check</h2>
+      <p class="hint">Found a copy at a record fair, on Vinted or in a shop? Put in the price and we'll tell you if it's a good deal.</p>
+      <form id="refForm" class="card ref-form" role="search">
+        <label for="cAlbum" class="step">Which album?</label>
         <div class="ref-row">
           <input id="cAlbum" type="search" placeholder="Artist and album" enterkeyhint="search" autocomplete="off">
-          <button class="btn" id="refBtn" type="submit">Get going rate</button>
+          <button class="btn" id="refBtn" type="submit">Find usual price</button>
         </div>
-        <p class="hint tight" id="refHint">We look up what LP copies are going for on eBay UK right now, postage included.</p>
+        <p class="hint tight" id="refHint">We look up what LP copies from UK sellers usually cost on eBay right now, postage included.</p>
       </form>
-      <form id="calcForm" class="panel calc">
-        <p class="calc-step">2 · This copy</p>
-        <label>Asking price £<input id="cPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 12"></label>
-        <label>Postage £<input id="cPost" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0 if collecting"></label>
-        <label>Condition of this copy<select id="cGrade"></select></label>
-        <label><span>Going rate £ <small>(typical VG+ copy, delivered; filled in by step 1)</small></span><input id="cRef" type="number" inputmode="decimal" min="0" step="0.01" placeholder="from step 1, or type one"></label>
-        <p class="hint tight">Not sure of the condition? VG+ means played but looked after: light marks, plays cleanly.</p>
+      <form id="calcForm" class="card calc">
+        <p class="step">The copy you're looking at</p>
+        <label class="field"><span>Price £</span><input id="cPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 12"></label>
+        <label class="field"><span>Postage £</span><input id="cPost" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0 if collecting"></label>
+        <label class="field wide"><span>Condition</span><select id="cGrade"></select></label>
+        <label class="field wide"><span>Usual price £ <small>(we fill this in)</small></span><input id="cRef" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Find it above, or type one"></label>
+        <p class="hint tight wide">Not sure of the condition? "Very good" means played but looked after: light marks, plays cleanly.</p>
+        <button class="btn primary wide" id="calcBtn" type="submit">Is this a good price?</button>
       </form>
-      <div id="calcOut" class="panel calc-out" aria-live="polite"></div>
+      <div id="calcOut" class="card calc-out" aria-live="polite" tabindex="-1"></div>
     </section>
 
     <!-- SETTINGS -->
-    <section id="view-set" class="view" aria-label="Settings">
-      <h2 class="riso">Settings</h2>
-      <div class="panel">
+    <section id="view-settings" class="view" aria-labelledby="setTitle">
+      <h2 id="setTitle">Settings</h2>
+      <div class="card" id="pricesPanel" tabindex="-1">
         <h3>Where prices come from</h3>
         <ul class="plain-list">
-          <li><b>Discogs</b> · cheapest copy of every pressing, live</li>
-          <li><b>eBay UK</b> · live listings with postage, cheapest first</li>
-          <li><b>Going rate</b> · typical delivered price of LP copies on eBay UK right now</li>
-          <li><b>Other shops</b> · Vinted, Facebook, CeX, Oxfam and more open with your search already typed</li>
+          <li><b>eBay UK</b> · copies for sale now: the price eBay shows (for private sellers it already includes eBay's Buyer Protection fee) plus the seller's UK postage. Overseas sellers may add import fees or VAT, so they are marked and not given a verdict.</li>
+          <li><b>Discogs</b> · the cheapest copy of each version, plus about £4.50 postage (est.). Sellers outside the UK charge more postage, and Discogs adds 20% VAT at checkout on their orders.</li>
+          <li><b>Usual price</b> · the typical price of LP copies from UK sellers on eBay right now, postage included. Copies without a UK postage price, overseas sellers and auctions don't count.</li>
+          <li><b>Other shops</b> · Vinted, Facebook, CeX, Oxfam and more open with your search already typed in</li>
         </ul>
-        <p class="hint tight">Discogs postage is an estimate (about £4.50 in the UK). eBay postage is the seller's real price.</p>
+        <p class="hint tight">Good deal: about 10% or more under the usual price. Fair price: within about 10% either side. Overpriced: more than about 10% over.</p>
       </div>
-      <div class="panel">
+      <div class="card">
         <h3>Premium <span class="premium-tag">Preview</span></h3>
-        <p class="hint tight">Deal stamps on every pressing, wantlist checks with below-target alerts, and price history. Free while Bin Raider is in preview; nothing is charged and there's nothing to sign up for.</p>
+        <p class="hint tight">Price labels on every copy, saved-album checks that tell you when one drops under your price, and price history. Free while Bin Raider is in preview; nothing is charged and there's nothing to sign up for.</p>
       </div>
-      <div class="panel" id="installPanel">
-        <h3>Put it on your home screen</h3>
-        <p class="hint tight">Open your browser menu and choose <b>Add to Home screen</b> or <b>Install app</b>. It then opens like an app, and the deal calculator works offline.</p>
+      <div class="card" id="installPanel">
+        <h3>Add Bin Raider to your home screen</h3>
+        <p class="hint tight">Open your browser menu and choose <b>Add to Home screen</b> or <b>Install app</b>. It then opens like an app, and Price check works offline.</p>
         <button class="btn" id="installBtn" type="button" hidden>Install Bin Raider</button>
       </div>
-      <div class="panel">
+      <div class="card">
         <h3>Your data</h3>
-        <button class="btn danger" id="wipe" type="button">Clear my wantlist and search history</button>
+        <p class="hint tight">Everything is kept on this phone only.</p>
+        <button class="btn danger" id="wipe" type="button">Clear saved albums and search history</button>
       </div>
-      <details class="panel advanced">
+      <details class="card advanced">
         <summary>Advanced</summary>
-      <div class="adv-block">
-        <h3>Price data</h3>
-        <p class="hint tight">Discogs and eBay UK work out of the box. These are for testing only.</p>
-        <label><span>Discogs personal token <small>(optional)</small></span><input id="kDiscogs" type="password" autocomplete="off" placeholder="discogs.com/settings/developers"></label>
-        <p class="hint tight">Adds a Discogs suggested VG+ price for each pressing (used for deal stamps), cover pictures, and a higher rate limit.</p>
-        <label><span>eBay OAuth application token <small>(optional)</small></span><input id="kEbay" type="password" autocomplete="off" placeholder="developer.ebay.com"></label>
-        <p class="hint tight">Not needed: eBay is built in. Keys stay on this phone.</p>
-      </div>
-      <div class="adv-block">
-        <h3>Affiliate ids</h3>
-        <label>eBay Partner Network campaign id<input id="aEpn" type="text" inputmode="numeric" placeholder="e.g. 5338000000"></label>
-        <label>Amazon Associates tag<input id="aAmz" type="text" placeholder="e.g. binraider-21"></label>
-        <p class="hint tight">When set, eBay and Amazon links carry your id. Left blank, links are plain.</p>
-      </div>
-      <div class="adv-block">
-        <h3>Premium preview</h3>
-        <label class="check"><input type="checkbox" id="premium" checked> Show Premium features (deal stamps on every pressing)</label>
-        <p class="hint tight">Prototype only. Nothing is charged.</p>
-      </div>
+        <div class="adv-block">
+          <h3>Price data</h3>
+          <p class="hint tight">Discogs and eBay UK work out of the box. These are for testing only.</p>
+          <label class="field"><span>Discogs personal token <small>(optional)</small></span><input id="kDiscogs" type="password" autocomplete="off" placeholder="discogs.com/settings/developers"></label>
+          <p class="hint tight">Adds a Discogs suggested price for each version (used for price labels), cover pictures, and a higher rate limit.</p>
+          <label class="field"><span>eBay OAuth application token <small>(optional)</small></span><input id="kEbay" type="password" autocomplete="off" placeholder="developer.ebay.com"></label>
+          <p class="hint tight">Not needed: eBay is built in. Keys stay on this phone.</p>
+        </div>
+        <div class="adv-block">
+          <h3>Affiliate ids</h3>
+          <label class="field"><span>eBay Partner Network campaign id</span><input id="aEpn" type="text" inputmode="numeric" placeholder="e.g. 5338000000"></label>
+          <label class="field"><span>Amazon Associates tag</span><input id="aAmz" type="text" placeholder="e.g. binraider-21"></label>
+          <p class="hint tight">When set, eBay and Amazon links carry your id. Left blank, links are plain.</p>
+        </div>
+        <div class="adv-block">
+          <h3>Premium preview</h3>
+          <label class="check"><input type="checkbox" id="premium" checked> Show Premium features (price labels on every copy)</label>
+          <p class="hint tight">Prototype only. Nothing is charged.</p>
+        </div>
       </details>
-      <p class="about" id="about">Bin Raider 0.4.1 · Prices from the official Discogs and eBay APIs, nothing scraped. Album art from Apple Music. Shop names are trademarks of their owners; Bin Raider is not affiliated with them.</p>
+      <p class="about" id="about">Bin Raider 0.5.0 · Prices from the official Discogs and eBay APIs, nothing scraped. Album art from Apple Music. Shop names are trademarks of their owners; Bin Raider is not affiliated with them.</p>
     </section>
   </main>
 
   <nav class="tabs" aria-label="Sections">
-    <button data-tab="dig" class="active" aria-current="page" aria-label="Dig"><span class="ear" aria-hidden="true">A</span><span class="lbl" data-short="Dig">Dig</span></button>
-    <button data-tab="want" aria-label="Wantlist"><span class="ear" aria-hidden="true">B</span><span class="lbl" data-short="Want">Wantlist</span></button>
-    <button data-tab="calc" aria-label="Deal"><span class="ear" aria-hidden="true">C</span><span class="lbl" data-short="Deal">Deal</span></button>
-    <button data-tab="set" aria-label="Settings"><span class="ear" aria-hidden="true">D</span><span class="lbl" data-short="More">Settings</span></button>
+    <button type="button" data-tab="search" class="active" aria-current="page"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="lbl">Search</span></button>
+    <button type="button" data-tab="saved"><svg aria-hidden="true"><use href="#i-heart"/></svg><span class="lbl">Saved</span></button>
+    <button type="button" data-tab="check"><svg aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Price check</span></button>
+    <button type="button" data-tab="settings"><svg aria-hidden="true"><use href="#i-gear"/></svg><span class="lbl">Settings</span></button>
   </nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

@@ -1,13 +1,14 @@
 /* Bin Raider - deal maths. Pure functions, no DOM, so they can be unit tested in Node. */
 (function (root) {
   // How a copy in each grade is typically priced against a VG+ copy of the same pressing.
+  // Plain words first, the collector's grade second.
   var GRADES = [
-    { id: "M", label: "Mint (M)", mult: 1.4 },
-    { id: "NM", label: "Near Mint (NM)", mult: 1.25 },
-    { id: "VG+", label: "Very Good Plus (VG+)", mult: 1.0 },
-    { id: "VG", label: "Very Good (VG)", mult: 0.65 },
-    { id: "G+", label: "Good Plus (G+)", mult: 0.4 },
-    { id: "G", label: "Good (G) or worse", mult: 0.25 }
+    { id: "M", label: "Sealed, never played (M)", mult: 1.4 },
+    { id: "NM", label: "Like new (NM)", mult: 1.25 },
+    { id: "VG+", label: "Very good (VG+)", mult: 1.0 },
+    { id: "VG", label: "Good, some wear (VG)", mult: 0.65 },
+    { id: "G+", label: "Well worn (G+)", mult: 0.4 },
+    { id: "G", label: "Badly worn (G or worse)", mult: 0.25 }
   ];
 
   function gradeMult(id) {
@@ -30,13 +31,17 @@
     return Math.max(0, Math.min(100, s));
   }
 
+  // Three verdicts (0.5). With score = 50 + (1 - price/usual) * 125:
+  //   Good deal   score >= 62  ->  price at least ~9.6% under the usual price
+  //   Fair price  38..61       ->  within ~10% either side of the usual price
+  //   Overpriced  score < 38   ->  more than ~9.6% over the usual price
+  // A symmetric band round the usual price: "about 10% under is a good deal, about 10% over is too much".
+  var GOOD_AT = 62, OVER_BELOW = 38;
   function verdict(s) {
-    if (s == null) return { key: "none", label: "No reference price" };
-    if (s >= 80) return { key: "steal", label: "Steal" };
-    if (s >= 62) return { key: "good", label: "Good deal" };
-    if (s >= 45) return { key: "fair", label: "Fair price" };
-    if (s >= 25) return { key: "steep", label: "Bit steep" };
-    return { key: "pricey", label: "Overpriced" };
+    if (s == null) return { key: "none", label: "Not enough sales to judge" };
+    if (s >= GOOD_AT) return { key: "good", label: "Good deal" };
+    if (s >= OVER_BELOW) return { key: "fair", label: "Fair price" };
+    return { key: "over", label: "Overpriced" };
   }
 
   // price + postage against a reference (VG+ unless refGrade says otherwise), adjusted to the copy's grade.
@@ -51,8 +56,8 @@
     var v = verdict(s);
     var diff = adjRef ? round2(total - adjRef) : null;
     var pct = adjRef ? Math.round((total / adjRef - 1) * 100) : null;
-    // the most you should pay, including postage, to still call it a good deal (score 62)
-    var walkAway = adjRef ? round2(adjRef * (1 - (62 - 50) / 125)) : null;
+    // the most you should pay, including postage, to still call it a good deal (score GOOD_AT)
+    var walkAway = adjRef ? round2(adjRef * (1 - (GOOD_AT - 50) / 125)) : null;
     return { ok: true, total: total, postage: round2(post), adjustedReference: adjRef, score: s, verdict: v, diff: diff, pct: pct, goodDealBelow: walkAway };
   }
 
@@ -84,6 +89,6 @@
     return best <= target && !(prevBest != null && prevBest <= target);
   }
 
-  var api = { addPoint: addPoint, trend: trend, crossedBelow: crossedBelow, GRADES: GRADES, gradeMult: gradeMult, score: score, verdict: verdict, evaluate: evaluate, gbp: gbp, num: num };
+  var api = { GOOD_AT: GOOD_AT, OVER_BELOW: OVER_BELOW, addPoint: addPoint, trend: trend, crossedBelow: crossedBelow, GRADES: GRADES, gradeMult: gradeMult, score: score, verdict: verdict, evaluate: evaluate, gbp: gbp, num: num };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BRDeal = api;
 })(this);

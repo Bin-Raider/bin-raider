@@ -10,8 +10,8 @@
   var Sites = root.BRSites || (typeof require !== "undefined" ? require("./sites.js") : null);
 
   var config = {
-    version: "0.4.1",
-    userAgent: "BinRaider/0.4 +https://bin-raider.github.io/bin-raider/",
+    version: "0.5.0",
+    userAgent: "BinRaider/0.5 +https://bin-raider.github.io/bin-raider/",
     discogsBase: "https://api.discogs.com",
     ebayBase: "https://api.ebay.com",
     // Optional. eBay Browse does not allow browser CORS, so the PWA needs a small proxy that forwards
@@ -222,18 +222,54 @@
     var h = viaProxy ? {} : { "Authorization": "Bearer " + token, "X-EBAY-C-MARKETPLACE-ID": "EBAY_GB", "X-EBAY-C-ENDUSERCTX": "contextualLocation=country%3DGB" };
     return getJSON(url, h).then(function (d) { return parseEbay(d, opts && opts.aff); });
   }
+  // What a UK buyer pays (checked against live eBay UK pages, 09/12/2026):
+  // - price: the Browse API price already includes eBay's Buyer Protection fee for private (INDIVIDUAL) sellers
+  //   (e.g. £20 listing -> API £21.50 = £20 + £0.10 + 7%), so nothing is added here. Business sellers pay no such fee.
+  // - postage: only a FIXED shippingCost is a known UK delivery price. CALCULATED (depends on postcode) or missing postage
+  //   is "postage not shown": the copy stays in the list but gets no all-in total, no verdict, and never counts as cheapest
+  //   or towards the usual price. Collection-only listings don't appear at all (deliveryCountry:GB).
+  // - sellers outside the UK: eBay may add import fees / VAT at checkout and the search API doesn't return them,
+  //   so these are flagged and kept out of totals, verdicts, cheapest and usual price too.
+  // - auctions without Buy It Now: the price is only the current bid, so the same rule applies.
+  function ukPostage(opts) {
+    var best = null, type = null;
+    (opts || []).forEach(function (o) {
+      if (!type && o && o.shippingCostType) type = o.shippingCostType;
+      if (!o || o.shippingCostType !== "FIXED" || !o.shippingCost || o.shippingCost.value == null) return;
+      var v = parseFloat(o.shippingCost.value);
+      if (isFinite(v) && (best == null || v < best)) { best = v; type = "FIXED"; }
+    });
+    return { cost: best, type: type };
+  }
   function parseEbay(d, aff) {
     var items = (d && d.itemSummaries) || [];
     return items.map(function (it) {
-      var price = it.price ? parseFloat(it.price.value) : NaN;
-      var ship = it.shippingOptions && it.shippingOptions[0] && it.shippingOptions[0].shippingCost ? parseFloat(it.shippingOptions[0].shippingCost.value) : null;
+      var buying = it.buyingOptions || [];
+      var auction = buying.indexOf("AUCTION") >= 0 && buying.indexOf("FIXED_PRICE") < 0;
+      var pv = auction && it.currentBidPrice ? it.currentBidPrice : it.price;
+      var price = pv ? parseFloat(pv.value) : NaN;
+      var post = ukPostage(it.shippingOptions);
+      var country = it.itemLocation && it.itemLocation.country ? String(it.itemLocation.country).toUpperCase() : "";
+      var abroad = !!country && country !== "GB";
+      var known = post.cost != null;
       return {
         id: it.itemId, source: "eBay UK", title: it.title, conditionText: it.condition || "",
-        price: price, postage: ship, postageKnown: ship != null, thumb: it.image && it.image.imageUrl,
+        price: price, postage: post.cost, postageKnown: known, postageType: post.type,
+        country: country, abroad: abroad, auction: auction,
+        converted: !!(pv && pv.convertedFromCurrency), sellerType: it.seller && it.seller.sellerAccountType || null,
+        allIn: known && !abroad && !auction, // true only when price + postage is everything a UK buyer pays
+        thumb: it.image && it.image.imageUrl,
         location: it.itemLocation ? (it.itemLocation.city || it.itemLocation.country || "") : "",
         url: Sites.affiliate(it.itemAffiliateWebUrl || it.itemWebUrl, aff)
       };
     }).filter(function (x) { return isFinite(x.price); });
+  }
+  // eBay UK Buyer Protection fee on private-seller items (pages.ebay.co.uk/buyerprotection): £0.10 + 7% of the first £20,
+  // 4% of £20-£300, 2% of £300-£4,000. Not added to prices (the API price already carries it); kept to document and test that.
+  function buyerProtectionFee(p) {
+    if (!(p > 0)) return 0;
+    var f = 0.10 + 0.07 * Math.min(p, 20) + 0.04 * Math.max(0, Math.min(p, 300) - 20) + 0.02 * Math.max(0, Math.min(p, 4000) - 300);
+    return Math.round(f * 100) / 100;
   }
 
   // ---------- album artwork (Apple iTunes Search API: official, no key) ----------
@@ -246,7 +282,14 @@
       // 300px is plenty for the thumbnail and keeps slow connections quick. The album name doubles as a spelling hint.
       // Only use the cover when Apple's artist is one you typed (it happily returns Adele "30" for "Elvis 30").
       var qw = words(q), artistOk = words(r.artistName).every(function (w) { return STOPWORDS[w] || qw.indexOf(w) >= 0; });
-      return { art: artistOk && r.artworkUrl100 ? r.artworkUrl100.replace("100x100bb", "300x300bb") : null, name: [r.artistName, r.collectionName].filter(Boolean).join(" ") };
+      // The album title is only used as a heading when you typed it too (typing "Oasis" shouldn't title the page after one album).
+      var album = String(r.collectionName || "").replace(/\s*[([][^)\]]*[)\]]\s*$/g, "").replace(/\s*-\s*(single|ep)$/i, "").trim();
+      var aw = words(album).filter(function (w) { return !STOPWORDS[w]; });
+      var artW = words(r.artistName), rest = qw.filter(function (w) { return !STOPWORDS[w] && artW.indexOf(w) < 0; });
+      var albumOk = artistOk && aw.length > 0 && aw.every(function (w) { return qw.indexOf(w) >= 0; }) && rest.every(function (w) { return aw.indexOf(w) >= 0; });
+      var ym = String(r.releaseDate || "").match(/\b(19|20)\d\d\b/), year = ym ? ym[0] : "";
+      return { art: artistOk && r.artworkUrl100 ? r.artworkUrl100.replace("100x100bb", "300x300bb") : null, name: [r.artistName, r.collectionName].filter(Boolean).join(" "),
+        artist: artistOk ? r.artistName : null, album: albumOk ? album : null, year: albumOk && /^\d{4}$/.test(year) ? year : null };
     }).catch(function () { return null; });
   }
   // ---------- relevance ----------
@@ -269,9 +312,10 @@
   // ---------- market value ----------
   var NOT_LP = /(\b7 ?["\u201d\u2033]|\b7 ?(inch|in)\b|\bsingle\b|\b45\b|\b45 ?rpm\b|\bcd\b|cassette|\btape\b)/i;
   // Median total (price + postage) of LP copies on eBay UK right now. Skips singles, CDs, cassettes.
+  // Only all-in copies count (known UK postage, UK seller, not a live auction bid), so the usual price is on the same basis as the totals.
   function marketValue(ebay) {
     if (!ebay || ebay.length < 3) return null;
-    var t = ebay.filter(function (l) { return !NOT_LP.test(l.title); })
+    var t = ebay.filter(function (l) { return !NOT_LP.test(l.title) && l.allIn !== false; })
       .map(function (l) { return l.price + (l.postage || 0); }).sort(function (a, b) { return a - b; });
     if (t.length < 3) return null;
     var m = t.length % 2 ? t[(t.length - 1) / 2] : (t[t.length / 2 - 1] + t[t.length / 2]) / 2;
@@ -281,7 +325,7 @@
   // Cheapest copy delivered across Discogs (price + postage estimate) and eBay UK (real postage).
   function bestDelivered(d, e) {
     var a = d && d.total != null ? { total: d.total, source: "Discogs", url: d.marketUrl, est: true } : null;
-    var b = e && isFinite(e.total) ? { total: e.total, source: "eBay UK", url: e.url, est: !e.postageKnown } : null;
+    var b = e && isFinite(e.total) && e.allIn !== false ? { total: e.total, source: "eBay UK", url: e.url, est: false } : null;
     if (a && b) return b.total <= a.total ? b : a;
     return a || b;
   }
@@ -323,7 +367,8 @@
         if (!p.thumb && art) p.thumb = art;
         p.postEst = p.lowest != null ? config.discogsPostEst : null;
         p.total = p.lowest != null ? Math.round((p.lowest + config.discogsPostEst) * 100) / 100 : null;
-        p.reference = p.suggestedVgPlus ? p.suggestedVgPlus.value : (market ? market.value : null);
+        // Discogs' suggested price is for the record only, so add the same postage estimate to compare like with like.
+        p.reference = p.suggestedVgPlus ? Math.round((p.suggestedVgPlus.value + config.discogsPostEst) * 100) / 100 : (market ? market.value : null);
         p.refSource = p.suggestedVgPlus ? "discogs" : (market ? "market" : null);
         if (p.lowest != null && p.reference) {
           var ev = Deal.evaluate({ price: p.lowest, postage: config.discogsPostEst, reference: p.reference, grade: "VG+" });
@@ -334,22 +379,28 @@
       var forSale = pressings.reduce(function (s, p) { return s + (p.forSale || 0); }, 0);
       var refs = pressings.filter(function (p) { return p.reference; });
       if (ebay) ebay.forEach(function (l) {
+        // total: the all-in price when allIn; otherwise only what's known so far (used for sorting and the max filter, never shown as a total)
         l.total = Math.round((l.price + (l.postage || 0)) * 100) / 100;
         var ref = market ? market.value : (refs.length ? refs[0].reference : null);
         if (!l.thumb && art) l.thumb = art;
-        var ev = Deal.evaluate({ price: l.price, postage: l.postage || 0, reference: ref, grade: "VG+" });
-        l.score = ev.score; l.verdict = ev.verdict;
+        l.reference = ref;
+        if (l.allIn) { var ev = Deal.evaluate({ price: l.price, postage: l.postage, reference: ref, grade: "VG+" }); l.score = ev.score; l.verdict = ev.verdict; }
+        else { l.score = null; l.verdict = Deal.verdict(null); }
       });
-      if (ebay) ebay.sort(function (a, b) { return a.total - b.total; });
+      // all-in copies first (cheapest first), then the ones whose full price isn't known
+      if (ebay) ebay.sort(function (a, b) { return (a.allIn === b.allIn ? 0 : a.allIn ? -1 : 1) || a.total - b.total; });
       // Max price is a delivered price for the live list (eBay's own filter only looks at the item price).
       var overMax = 0;
       var overMaxFrom = null;
-      if (ebay && opts.max > 0) { var kept = ebay.filter(function (l) { return l.total <= opts.max; }); overMax = ebay.length - kept.length; if (overMax && !kept.length) overMaxFrom = ebay[0].total; ebay = kept; }
-      var best = bestDelivered(priced[0] || null, ebay && ebay[0]);
+      if (ebay && opts.max > 0) { var kept = ebay.filter(function (l) { return l.total <= opts.max; }); overMax = ebay.length - kept.length; if (overMax && !kept.length) { var fa = ebay.filter(function (l) { return l.allIn; })[0]; overMaxFrom = fa ? fa.total : null; } ebay = kept; }
+      var firstAllIn = ebay ? ebay.filter(function (l) { return l.allIn; })[0] || null : null;
+      pressings.forEach(function (p) { p.est = p.total != null; }); // Discogs totals use an estimated postage
+      var best = bestDelivered(priced[0] || null, firstAllIn);
       return {
         source: "discogs", query: q, authed: !!dTok, best: best, discogsError: discogsError ? (discogsError.kind || "error") : null,
         pressings: pressings, totalPressings: d.totalPressings,
         cheapest: priced[0] || null, forSale: forSale, art: art, market: market, suggest: artInfo.name || null,
+        artist: artInfo.artist || null, album: artInfo.album || null, year: artInfo.year || null,
         ebay: ebay, ebayStatus: ebayFailed ? "error" : ebay ? "live" : (keys.ebayToken ? "needs-app" : "soon"),
         ebayDropped: ebay ? ebayRaw - ebay.length - overMax : 0, overMax: overMax, overMaxFrom: overMaxFrom,
         notes: notes
@@ -358,8 +409,8 @@
   }
 
   var api = {
-    config: config, search: search, getJSON: getJSON, friendly: friendly, clearCache: clearCache,
-    parseRelease: parseRelease, applyStats: applyStats, applySuggestion: applySuggestion, parseEbay: parseEbay, marketValue: marketValue, bestDelivered: bestDelivered, formatText: formatText, relevant: relevant, words: words,
+    config: config, albumArt: albumArt, search: search, getJSON: getJSON, friendly: friendly, clearCache: clearCache,
+    parseRelease: parseRelease, applyStats: applyStats, applySuggestion: applySuggestion, parseEbay: parseEbay, buyerProtectionFee: buyerProtectionFee, ukPostage: ukPostage, marketValue: marketValue, bestDelivered: bestDelivered, formatText: formatText, relevant: relevant, words: words,
     _resetLimiter: function (nowFn) { stamps = []; if (nowFn) limiterNow = nowFn; }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BRData = api;

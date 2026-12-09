@@ -19,7 +19,7 @@ UK second-hand vinyl deal finder. Plain HTML/CSS/JS in `www/` (no build step), w
   - Native requests go through `Capacitor.Plugins.CapacitorHttp` with User-Agent `BinRaider/0.2 +https://bin-raider.github.io/bin-raider/`
     (`capacitor.config.json` → `plugins.CapacitorHttp.enabled: true`). Web uses `fetch` (browsers don't let pages set User-Agent).
 - `www/js/app.js` UI: Dig, Wantlist (on device), Deal calculator, Settings
-- Fonts (OFL, licences in `www/fonts/`): Archivo Black (headings), IBM Plex Mono (prices, labels).
+- Fonts: the phone's own system font (Roboto on Android); no font files are bundled (0.5).
 
 ## Run
 - Try in a browser: `npm run serve` then open http://localhost:8080
