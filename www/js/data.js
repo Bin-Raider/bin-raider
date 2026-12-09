@@ -10,8 +10,8 @@
   var Sites = root.BRSites || (typeof require !== "undefined" ? require("./sites.js") : null);
 
   var config = {
-    version: "0.2.0",
-    userAgent: "BinRaider/0.2 +https://bin-raider.github.io/bin-raider/",
+    version: "0.4.1",
+    userAgent: "BinRaider/0.4 +https://bin-raider.github.io/bin-raider/",
     discogsBase: "https://api.discogs.com",
     ebayBase: "https://api.ebay.com",
     // Optional. eBay Browse does not allow browser CORS, so the PWA needs a small proxy that forwards
@@ -22,6 +22,7 @@
     // so we add this estimate and label it "est." (assumption, check against real seller rates).
     discogsPostEst: 4.5,
     artBase: "https://itunes.apple.com/search",
+    discogsViaProxy: true,
     statsPerSearch: 5,        // marketplace/stats calls per search (Discogs allows ~25/min without a token)
     cacheTtlMs: 60 * 60 * 1000,
     cacheMax: 300
@@ -118,13 +119,23 @@
 
   function discogsHeaders(token) {
     var h = {};
-    if (token) h["Authorization"] = "Discogs token=" + token;
+    if (token && token !== "proxy") h["Authorization"] = "Discogs token=" + token;
     return h;
   }
+  // Discogs now asks for authentication on search and stats. When a keyless call is refused,
+  // retry it through Bin Raider's server, which signs it with the server's Discogs token.
   function discogsGet(path, token) {
-    var url = config.discogsBase + path;
+    return discogsGet1(path, token).catch(function (e) {
+      if (e && e.kind === "auth" && !token && config.proxyBase && config.discogsViaProxy) return discogsGet1(path, "proxy");
+      throw e;
+    });
+  }
+  function discogsGet1(path, token) {
+    var url = (token === "proxy" ? config.proxyBase + "/discogs" : config.discogsBase) + path;
     return cached((token ? "a:" : "p:") + url, function () {
-      return throttle(!!token).then(function () { return getJSON(url, discogsHeaders(token)); });
+      // Calls to Bin Raider's server don't count against this phone's Discogs allowance (the server caches and limits itself).
+      var wait = token === "proxy" ? Promise.resolve(0) : throttle(!!token);
+      return wait.then(function () { return getJSON(url, discogsHeaders(token)); });
     });
   }
 
@@ -177,7 +188,10 @@
     return Promise.all(runners).then(function () { return out; });
   }
 
-  function discogsSearch(query, token) {
+  // token: the user's own Discogs token or null (search + stats go direct, so each phone keeps its own rate limit).
+  // sugToken: who asks for suggested prices: the user's token, or "proxy" (Bin Raider's server holds one).
+  function discogsSearch(query, token, sugToken) {
+    if (sugToken === undefined) sugToken = token;
     var path = "/database/search?type=release&format=Vinyl&per_page=10&q=" + encodeURIComponent(query);
     return discogsGet(path, token).then(function (d) {
       var all = ((d && d.results) || []).filter(function (r) { return r && r.id && r.type !== "master"; });
@@ -185,7 +199,7 @@
       var top = all.slice(0, config.statsPerSearch).map(parseRelease);
       return pool(top, 2, function (p) {
         var jobs = [discogsGet("/marketplace/stats/" + p.id + "?curr_abbr=GBP", token).then(function (s) { applyStats(p, s); }, function (e) { if (e.kind === "rate" || e.kind === "offline") throw e; p.statsError = true; })];
-        if (token) jobs.push(discogsGet("/marketplace/price_suggestions/" + p.id, token).then(function (s) { applySuggestion(p, s); }, function (e) { if (e.kind === "rate" || e.kind === "offline") throw e; }));
+        if (sugToken) jobs.push(discogsGet("/marketplace/price_suggestions/" + p.id, sugToken).then(function (s) { applySuggestion(p, s); }, function (e) { if (e.kind === "rate" || e.kind === "offline") throw e; }));
         return Promise.all(jobs).then(function () { return p; });
       }).then(function (pressings) { return { pressings: pressings, totalPressings: total }; });
     });
@@ -198,9 +212,12 @@
     var filters = ["deliveryCountry:GB", "priceCurrency:GBP"];
     if (opts && opts.uk) filters.push("itemLocationCountry:GB");
     if (opts && opts.max) filters.push("price:[.." + Math.floor(opts.max) + "]");
+    if (opts && opts.bin) filters.push("buyingOptions:{FIXED_PRICE}");
+    if (opts && opts.cond === "new") filters.push("conditions:{NEW}");
+    else if (opts && opts.cond === "used") filters.push("conditions:{USED}");
     var viaProxy = !!config.proxyBase && !(token && isNative());
     var base = viaProxy ? config.proxyBase.replace(/\/$/, "") : config.ebayBase;
-    var url = base + "/buy/browse/v1/item_summary/search?category_ids=176985&limit=20&sort=price&q=" +
+    var url = base + "/buy/browse/v1/item_summary/search?category_ids=176985&limit=50&sort=price&q=" +
       encodeURIComponent(query) + "&filter=" + encodeURIComponent(filters.join(","));
     var h = viaProxy ? {} : { "Authorization": "Bearer " + token, "X-EBAY-C-MARKETPLACE-ID": "EBAY_GB", "X-EBAY-C-ENDUSERCTX": "contextualLocation=country%3DGB" };
     return getJSON(url, h).then(function (d) { return parseEbay(d, opts && opts.aff); });
@@ -225,11 +242,32 @@
     var url = config.artBase + "?entity=album&country=GB&limit=1&term=" + encodeURIComponent(q);
     return getJSON(url, {}).then(function (d) {
       var r = d && d.results && d.results[0];
-      return r && r.artworkUrl100 ? r.artworkUrl100.replace("100x100bb", "600x600bb") : null;
+      if (!r) return null;
+      // 300px is plenty for the thumbnail and keeps slow connections quick. The album name doubles as a spelling hint.
+      // Only use the cover when Apple's artist is one you typed (it happily returns Adele "30" for "Elvis 30").
+      var qw = words(q), artistOk = words(r.artistName).every(function (w) { return STOPWORDS[w] || qw.indexOf(w) >= 0; });
+      return { art: artistOk && r.artworkUrl100 ? r.artworkUrl100.replace("100x100bb", "300x300bb") : null, name: [r.artistName, r.collectionName].filter(Boolean).join(" ") };
     }).catch(function () { return null; });
   }
+  // ---------- relevance ----------
+  // eBay's keyword search returns loose matches (another artist's LP, fridge magnets, press cuttings).
+  // Keep a listing only when its title carries at least three quarters of the words you searched for and it isn't merch.
+  var STOPWORDS = { the: 1, and: 1, of: 1, a: 1, an: 1, "in": 1, on: 1, at: 1, to: 1, lp: 1, vinyl: 1, record: 1, album: 1, by: 1 };
+  var NOT_RECORD = /\b(fridge magnet|magnet|t-?shirt|hoodie|sweatshirt|badge|mug|keyring|key ring|slipmat|canvas|framed|clipping|ephemera|tour programme|songbook|sheet music|tote bag|clocks?|upcycled|coasters?|bowl|wall holder|display frame|display stand)\b/i;
+  function words(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+  }
+  function relevant(title, query) {
+    if (NOT_RECORD.test(title || "")) return false;
+    var want = words(query).filter(function (w, i, all) { return !STOPWORDS[w] && w.length > 1 && all.indexOf(w) === i; });
+    if (!want.length) return true;
+    var have = {}; words(title).forEach(function (w) { have[w] = 1; if (w.length > 3 && w.slice(-1) === "s") have[w.slice(0, -1)] = 1; });
+    var hits = want.filter(function (w) { return have[w] || (w.length > 3 && w.slice(-1) === "s" && have[w.slice(0, -1)]); }).length;
+    return hits >= Math.max(1, Math.ceil(want.length * 0.75));
+  }
+
   // ---------- market value ----------
-  var NOT_LP = /(\b7"|\b7 inch|\bsingle\b|\b45\b|\bcd\b|cassette|\btape\b)/i;
+  var NOT_LP = /(\b7 ?["\u201d\u2033]|\b7 ?(inch|in)\b|\bsingle\b|\b45\b|\b45 ?rpm\b|\bcd\b|cassette|\btape\b)/i;
   // Median total (price + postage) of LP copies on eBay UK right now. Skips singles, CDs, cassettes.
   function marketValue(ebay) {
     if (!ebay || ebay.length < 3) return null;
@@ -240,6 +278,14 @@
     return { value: Math.round(m * 100) / 100, count: t.length, low: t[0], high: t[t.length - 1] };
   }
 
+  // Cheapest copy delivered across Discogs (price + postage estimate) and eBay UK (real postage).
+  function bestDelivered(d, e) {
+    var a = d && d.total != null ? { total: d.total, source: "Discogs", url: d.marketUrl, est: true } : null;
+    var b = e && isFinite(e.total) ? { total: e.total, source: "eBay UK", url: e.url, est: !e.postageKnown } : null;
+    if (a && b) return b.total <= a.total ? b : a;
+    return a || b;
+  }
+
   // ---------- search ----------
   // opts: { keys: {discogsToken, ebayToken}, aff, uk, max }
   function search(query, opts) {
@@ -247,13 +293,26 @@
     var q = String(query || "").trim();
     var keys = opts.keys || {};
     var notes = [];
-    var pDiscogs = discogsSearch(q, keys.discogsToken);
+    // Search and stats go straight to Discogs (no key). Suggested prices come from Bin Raider's server,
+    // which holds a Discogs token; if it has none yet, that call fails quietly and scores fall back to the going rate.
+    var dTok = keys.discogsToken || null;
+    var sugTok = dTok || (config.proxyBase && config.discogsViaProxy ? "proxy" : null);
+    var discogsError = null;
+    var pDiscogs = discogsSearch(q, dTok, sugTok).catch(function (e) { discogsError = e; return { pressings: [], totalPressings: 0 }; });
     var pEbay = Promise.resolve(null);
-    if (ebayAvailable(keys)) pEbay = ebayListings(q, keys.ebayToken, opts).catch(function (e) { notes.push("eBay: " + (e.kind === "auth" ? "token expired or invalid; add a fresh one in Settings." : "couldn't load (" + (e.status || e.kind) + ").")); return []; });
+    var ebayFailed = false;
+    if (ebayAvailable(keys)) pEbay = ebayListings(q, keys.ebayToken, opts).catch(function (e) { ebayFailed = true; notes.push("eBay: " + (e.kind === "auth" ? "token expired or invalid; add a fresh one in Settings." : "couldn't load (" + (e.status || e.kind) + ").")); return []; });
     else if (keys.ebayToken) notes.push("eBay live prices work in the Android app. On the web, tap eBay below to search it now.");
     var pArt = albumArt(q);
     return Promise.all([pDiscogs, pEbay, pArt]).then(function (r) {
-      var d = r[0], ebay = r[1], art = r[2];
+      var d = r[0], ebay = r[1], artInfo = r[2] || {}, art = artInfo.art || null;
+      // Discogs down but eBay answered: show eBay (even an empty answer means "no matches", not an error).
+      // Neither answered: raise Discogs' error.
+      if (discogsError && (!ebay || ebayFailed)) throw discogsError;
+      var ebayRaw = ebay ? ebay.length : 0;
+      if (ebay) ebay = ebay.filter(function (l) { return relevant(l.title, q); });
+      if (ebay && opts.cond === "new") ebay = ebay.filter(function (l) { return !/used|pre-owned/i.test(l.conditionText); });
+      if (ebay && opts.cond === "used") ebay = ebay.filter(function (l) { return !/^new/i.test(l.conditionText); });
       var market = marketValue(ebay);
       if (ebay) ebay = ebay.filter(function (l) { return !NOT_LP.test(l.title); });
       var pressings = d.pressings.slice().sort(function (a, b) {
@@ -282,11 +341,17 @@
         l.score = ev.score; l.verdict = ev.verdict;
       });
       if (ebay) ebay.sort(function (a, b) { return a.total - b.total; });
+      // Max price is a delivered price for the live list (eBay's own filter only looks at the item price).
+      var overMax = 0;
+      var overMaxFrom = null;
+      if (ebay && opts.max > 0) { var kept = ebay.filter(function (l) { return l.total <= opts.max; }); overMax = ebay.length - kept.length; if (overMax && !kept.length) overMaxFrom = ebay[0].total; ebay = kept; }
+      var best = bestDelivered(priced[0] || null, ebay && ebay[0]);
       return {
-        source: "discogs", query: q, authed: !!keys.discogsToken,
+        source: "discogs", query: q, authed: !!dTok, best: best, discogsError: discogsError ? (discogsError.kind || "error") : null,
         pressings: pressings, totalPressings: d.totalPressings,
-        cheapest: priced[0] || null, forSale: forSale, art: art, market: market,
-        ebay: ebay, ebayStatus: ebay ? "live" : (keys.ebayToken ? "needs-app" : "soon"),
+        cheapest: priced[0] || null, forSale: forSale, art: art, market: market, suggest: artInfo.name || null,
+        ebay: ebay, ebayStatus: ebayFailed ? "error" : ebay ? "live" : (keys.ebayToken ? "needs-app" : "soon"),
+        ebayDropped: ebay ? ebayRaw - ebay.length - overMax : 0, overMax: overMax, overMaxFrom: overMaxFrom,
         notes: notes
       };
     });
@@ -294,7 +359,7 @@
 
   var api = {
     config: config, search: search, getJSON: getJSON, friendly: friendly, clearCache: clearCache,
-    parseRelease: parseRelease, applyStats: applyStats, applySuggestion: applySuggestion, parseEbay: parseEbay, marketValue: marketValue, formatText: formatText,
+    parseRelease: parseRelease, applyStats: applyStats, applySuggestion: applySuggestion, parseEbay: parseEbay, marketValue: marketValue, bestDelivered: bestDelivered, formatText: formatText, relevant: relevant, words: words,
     _resetLimiter: function (nowFn) { stamps = []; if (nowFn) limiterNow = nowFn; }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BRData = api;

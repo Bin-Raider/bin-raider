@@ -61,6 +61,29 @@
     return "£" + n.toFixed(2);
   }
 
-  var api = { GRADES: GRADES, gradeMult: gradeMult, score: score, verdict: verdict, evaluate: evaluate, gbp: gbp, num: num };
+  // Price history for one wantlist item, kept on the phone. Points are { t: ms, v: £ delivered }.
+  // A new reading within the same hour replaces the last one; the list keeps the newest 90.
+  function addPoint(hist, t, v) {
+    hist = (hist || []).slice();
+    if (v == null || !isFinite(v)) return hist;
+    var last = hist[hist.length - 1];
+    if (last && t - last.t < 3600000) hist[hist.length - 1] = { t: t, v: round2(v) };
+    else hist.push({ t: t, v: round2(v) });
+    return hist.slice(-90);
+  }
+  function trend(hist) {
+    if (!hist || !hist.length) return null;
+    var vs = hist.map(function (p) { return p.v; });
+    var first = vs[0], last = vs[vs.length - 1];
+    return { low: Math.min.apply(null, vs), high: Math.max.apply(null, vs), first: first, last: last,
+      change: round2(last - first), points: hist.length, since: hist[0].t };
+  }
+  // True only when this check crossed below target (it wasn't below last time), so we alert once.
+  function crossedBelow(prevBest, best, target) {
+    if (best == null || !(target > 0)) return false;
+    return best <= target && !(prevBest != null && prevBest <= target);
+  }
+
+  var api = { addPoint: addPoint, trend: trend, crossedBelow: crossedBelow, GRADES: GRADES, gradeMult: gradeMult, score: score, verdict: verdict, evaluate: evaluate, gbp: gbp, num: num };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BRDeal = api;
 })(this);

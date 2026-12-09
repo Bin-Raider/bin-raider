@@ -2,7 +2,7 @@
  [
   "PASS",
   "small-320x640: source chip says Live \u00b7 Discogs",
-  "LIVE \u00b7 DISCOGS"
+  "LIVE"
  ],
  [
   "PASS",
@@ -12,6 +12,11 @@
  [
   "PASS",
   "small-320x640: empty state has 3 example digs",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: header chip doesn't cover the logo",
   ""
  ],
  [
@@ -57,7 +62,7 @@
  [
   "PASS",
   "small-320x640: pressings sorted cheapest first, real fixture prices",
-  "['\u00a316.67', '\u00a318.75', '\u00a320.00', '\u00a325.00', '\u00a396.75']"
+  "['\u00a321.17', '\u00a323.25', '\u00a324.50', '\u00a329.50', '\u00a3101.25']"
  ],
  [
   "PASS",
@@ -81,7 +86,7 @@
  ],
  [
   "PASS",
-  "small-320x640: eBay coming-soon note",
+  "small-320x640: eBay unavailable note keeps the link",
   ""
  ],
  [
@@ -137,7 +142,7 @@
  [
   "PASS",
   "small-320x640: calculator maths 12+3.50 vs 20 -> 78 good",
-  "TOTAL\n\u00a315.50\nINCL. \u00a33.50 POSTAGE\nGOOD DEAL\n78/100\n\u00a34.50 (22%) under your \u00a320.00 reference for a VG+ copy.\nGood deal at \u00a3"
+  "TOTAL\n\u00a315.50\nINCL. \u00a33.50 POSTAGE\nGOOD DEAL\n78/100\n\u00a34.50 (22%) under the going rate (\u00a320.00 for a VG+ copy).\nGood deal at"
  ],
  [
   "PASS",
@@ -157,7 +162,32 @@
  [
   "PASS",
   "small-320x640: wantlist says where the price is from",
+  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHE"
+ ],
+ [
+  "PASS",
+  "small-320x640: price history line drawn after a check",
   ""
+ ],
+ [
+  "PASS",
+  "small-320x640: hit shows Buy on Discogs link",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: alerts bar explains when checks run",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: re-check within the hour keeps one reading",
+  ""
+ ],
+ [
+  "PASS",
+  "small-320x640: history shows drop since first reading",
+  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHEAD DUMMY\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a319.00\nDown"
  ],
  [
   "PASS",
@@ -191,7 +221,7 @@
  ],
  [
   "PASS",
-  "small-320x640: \u00a316.67 vs \u00a324.68 VG+ stamped Steal",
+  "small-320x640: \u00a321.17 delivered vs \u00a324.68 VG+ stamped Good (68)",
   ""
  ],
  [
@@ -211,8 +241,8 @@
  ],
  [
   "PASS",
-  "small-320x640: eBay token on web explains it needs the app",
-  ""
+  "small-320x640: eBay server down -> honest note, link still offered",
+  "Couldn't load eBay UK just now. Tap eBay UK below to search it yourself."
  ],
  [
   "PASS",
@@ -252,7 +282,7 @@
  [
   "PASS",
   "galaxy-a-360x800: source chip says Live \u00b7 Discogs",
-  "LIVE \u00b7 DISCOGS"
+  "LIVE"
  ],
  [
   "PASS",
@@ -262,6 +292,11 @@
  [
   "PASS",
   "galaxy-a-360x800: empty state has 3 example digs",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: header chip doesn't cover the logo",
   ""
  ],
  [
@@ -307,7 +342,7 @@
  [
   "PASS",
   "galaxy-a-360x800: pressings sorted cheapest first, real fixture prices",
-  "['\u00a316.67', '\u00a318.75', '\u00a320.00', '\u00a325.00', '\u00a396.75']"
+  "['\u00a321.17', '\u00a323.25', '\u00a324.50', '\u00a329.50', '\u00a3101.25']"
  ],
  [
   "PASS",
@@ -331,7 +366,7 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: eBay coming-soon note",
+  "galaxy-a-360x800: eBay unavailable note keeps the link",
   ""
  ],
  [
@@ -387,7 +422,7 @@
  [
   "PASS",
   "galaxy-a-360x800: calculator maths 12+3.50 vs 20 -> 78 good",
-  "TOTAL\n\u00a315.50\nINCL. \u00a33.50 POSTAGE\nGOOD DEAL\n78/100\n\u00a34.50 (22%) under your \u00a320.00 reference for a VG+ copy.\nGood deal at \u00a3"
+  "TOTAL\n\u00a315.50\nINCL. \u00a33.50 POSTAGE\nGOOD DEAL\n78/100\n\u00a34.50 (22%) under the going rate (\u00a320.00 for a VG+ copy).\nGood deal at"
  ],
  [
   "PASS",
@@ -407,7 +442,32 @@
  [
   "PASS",
   "galaxy-a-360x800: wantlist says where the price is from",
+  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHE"
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: price history line drawn after a check",
   ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: hit shows Buy on Discogs link",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: alerts bar explains when checks run",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: re-check within the hour keeps one reading",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-a-360x800: history shows drop since first reading",
+  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHEAD DUMMY\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a319.00\nDown"
  ],
  [
   "PASS",
@@ -441,7 +501,7 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: \u00a316.67 vs \u00a324.68 VG+ stamped Steal",
+  "galaxy-a-360x800: \u00a321.17 delivered vs \u00a324.68 VG+ stamped Good (68)",
   ""
  ],
  [
@@ -461,8 +521,8 @@
  ],
  [
   "PASS",
-  "galaxy-a-360x800: eBay token on web explains it needs the app",
-  ""
+  "galaxy-a-360x800: eBay server down -> honest note, link still offered",
+  "Couldn't load eBay UK just now. Tap eBay UK below to search it yourself."
  ],
  [
   "PASS",
@@ -502,7 +562,7 @@
  [
   "PASS",
   "pixel-8-412x915: source chip says Live \u00b7 Discogs",
-  "LIVE \u00b7 DISCOGS"
+  "LIVE"
  ],
  [
   "PASS",
@@ -512,6 +572,11 @@
  [
   "PASS",
   "pixel-8-412x915: empty state has 3 example digs",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: header chip doesn't cover the logo",
   ""
  ],
  [
@@ -557,7 +622,7 @@
  [
   "PASS",
   "pixel-8-412x915: pressings sorted cheapest first, real fixture prices",
-  "['\u00a316.67', '\u00a318.75', '\u00a320.00', '\u00a325.00', '\u00a396.75']"
+  "['\u00a321.17', '\u00a323.25', '\u00a324.50', '\u00a329.50', '\u00a3101.25']"
  ],
  [
   "PASS",
@@ -581,7 +646,7 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: eBay coming-soon note",
+  "pixel-8-412x915: eBay unavailable note keeps the link",
   ""
  ],
  [
@@ -637,7 +702,7 @@
  [
   "PASS",
   "pixel-8-412x915: calculator maths 12+3.50 vs 20 -> 78 good",
-  "TOTAL\n\u00a315.50\nINCL. \u00a33.50 POSTAGE\nGOOD DEAL\n78/100\n\u00a34.50 (22%) under your \u00a320.00 reference for a VG+ copy.\nGood deal at \u00a3"
+  "TOTAL\n\u00a315.50\nINCL. \u00a33.50 POSTAGE\nGOOD DEAL\n78/100\n\u00a34.50 (22%) under the going rate (\u00a320.00 for a VG+ copy).\nGood deal at"
  ],
  [
   "PASS",
@@ -657,7 +722,32 @@
  [
   "PASS",
   "pixel-8-412x915: wantlist says where the price is from",
+  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHE"
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: price history line drawn after a check",
   ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: hit shows Buy on Discogs link",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: alerts bar explains when checks run",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: re-check within the hour keeps one reading",
+  ""
+ ],
+ [
+  "PASS",
+  "pixel-8-412x915: history shows drop since first reading",
+  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHEAD DUMMY\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a319.00\nDown"
  ],
  [
   "PASS",
@@ -691,7 +781,7 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: \u00a316.67 vs \u00a324.68 VG+ stamped Steal",
+  "pixel-8-412x915: \u00a321.17 delivered vs \u00a324.68 VG+ stamped Good (68)",
   ""
  ],
  [
@@ -711,8 +801,8 @@
  ],
  [
   "PASS",
-  "pixel-8-412x915: eBay token on web explains it needs the app",
-  ""
+  "pixel-8-412x915: eBay server down -> honest note, link still offered",
+  "Couldn't load eBay UK just now. Tap eBay UK below to search it yourself."
  ],
  [
   "PASS",
@@ -752,7 +842,7 @@
  [
   "PASS",
   "galaxy-s24-ultra-480x1040: source chip says Live \u00b7 Discogs",
-  "LIVE \u00b7 DISCOGS"
+  "LIVE \u00b7 DISCOGS + EBAY"
  ],
  [
   "PASS",
@@ -762,6 +852,11 @@
  [
   "PASS",
   "galaxy-s24-ultra-480x1040: empty state has 3 example digs",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: header chip doesn't cover the logo",
   ""
  ],
  [
@@ -807,7 +902,7 @@
  [
   "PASS",
   "galaxy-s24-ultra-480x1040: pressings sorted cheapest first, real fixture prices",
-  "['\u00a316.67', '\u00a318.75', '\u00a320.00', '\u00a325.00', '\u00a396.75']"
+  "['\u00a321.17', '\u00a323.25', '\u00a324.50', '\u00a329.50', '\u00a3101.25']"
  ],
  [
   "PASS",
@@ -831,7 +926,7 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: eBay coming-soon note",
+  "galaxy-s24-ultra-480x1040: eBay unavailable note keeps the link",
   ""
  ],
  [
@@ -887,7 +982,7 @@
  [
   "PASS",
   "galaxy-s24-ultra-480x1040: calculator maths 12+3.50 vs 20 -> 78 good",
-  "TOTAL\n\u00a315.50\nINCL. \u00a33.50 POSTAGE\nGOOD DEAL\n78/100\n\u00a34.50 (22%) under your \u00a320.00 reference for a VG+ copy.\nGood deal at \u00a3"
+  "TOTAL\n\u00a315.50\nINCL. \u00a33.50 POSTAGE\nGOOD DEAL\n78/100\n\u00a34.50 (22%) under the going rate (\u00a320.00 for a VG+ copy).\nGood deal at"
  ],
  [
   "PASS",
@@ -907,7 +1002,32 @@
  [
   "PASS",
   "galaxy-s24-ultra-480x1040: wantlist says where the price is from",
+  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nFirst reading \u00b7 low \u00a321.17 \u00b7 high \u00a321.17\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHE"
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: price history line drawn after a check",
   ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: hit shows Buy on Discogs link",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: alerts bar explains when checks run",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: re-check within the hour keeps one reading",
+  ""
+ ],
+ [
+  "PASS",
+  "galaxy-s24-ultra-480x1040: history shows drop since first reading",
+  "MASSIVE ATTACK BLUE LINES\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a3100.00\nBELOW TARGET\nDown \u00a38.83 since 06/12/2026 \u00b7 low \u00a321.17 \u00b7 high \u00a330.00\nBUY ON DISCOGS\nDIG\nEDIT TARGET\nREMOVE\nPORTISHEAD DUMMY\nBest delivered \u00a321.17 (postage est.) on Discogs \u00b7 just now\nTARGET\n\u00a319.00\nDown"
  ],
  [
   "PASS",
@@ -941,7 +1061,7 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: \u00a316.67 vs \u00a324.68 VG+ stamped Steal",
+  "galaxy-s24-ultra-480x1040: \u00a321.17 delivered vs \u00a324.68 VG+ stamped Good (68)",
   ""
  ],
  [
@@ -961,8 +1081,8 @@
  ],
  [
   "PASS",
-  "galaxy-s24-ultra-480x1040: eBay token on web explains it needs the app",
-  ""
+  "galaxy-s24-ultra-480x1040: eBay server down -> honest note, link still offered",
+  "Couldn't load eBay UK just now. Tap eBay UK below to search it yourself."
  ],
  [
   "PASS",
@@ -1046,7 +1166,7 @@
  ],
  [
   "PASS",
-  "sw cache name is 0.2.0",
+  "sw cache name is 0.4.1",
   ""
  ],
  [
@@ -1058,10 +1178,5 @@
   "PASS",
   "no Hark branding in app",
   ""
- ],
- [
-  "PASS",
-  "REAL NETWORK: Discogs search renders pressings with GBP prices",
-  "5 pressings, prices ['\u00a316.67', '\u00a318.75', '\u00a320.00', '\u00a325.00', '\u00a396.75']"
  ]
 ]

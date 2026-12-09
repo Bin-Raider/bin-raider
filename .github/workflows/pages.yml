@@ -1,5 +1,8 @@
 name: Publish PWA to GitHub Pages
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 jobs:
   deploy:

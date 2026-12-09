@@ -2,7 +2,7 @@ const assert = require("assert");
 const Deal = require("../www/js/deal.js");
 const Sites = require("../www/js/sites.js");
 const Data = require("../www/js/data.js");
-const SHIPPED_PROXY = Data.config.proxyBase; Data.config.proxyBase = ""; Data.config.artBase = ""; Data.config.discogsPostEst = 0; // Discogs-only tests run without the listings server
+const SHIPPED_PROXY = Data.config.proxyBase; Data.config.proxyBase = ""; Data.config.artBase = ""; Data.config.discogsViaProxy = false; Data.config.discogsPostEst = 0; // Discogs-only tests run without the listings server
 let pass = 0, fail = 0; const out = [];
 function t(name, fn) { try { fn(); pass++; out.push("PASS " + name); } catch (e) { fail++; out.push("FAIL " + name + " :: " + e.message); } }
 
@@ -121,10 +121,63 @@ const fresh = () => { Data.clearCache(); Data._resetLimiter(); calls = []; mode 
     assert.strictEqual(m.value, 18); assert.strictEqual(m.count, 3);
     assert.strictEqual(Data.marketValue([L("a LP", 1, 1)]), null);
   });
-  await at("config: proxyBase points at the listings server, UA set", () => { assert.strictEqual(SHIPPED_PROXY, "https://bin-raider-listings.pennyfar.workers.dev"); assert.ok(/^BinRaider\/0\.2 /.test(Data.config.userAgent)); });
+  await at("config: proxyBase points at the listings server, UA set", () => { assert.strictEqual(SHIPPED_PROXY, "https://bin-raider-listings.pennyfar.workers.dev"); assert.ok(/^BinRaider\/0\.4 /.test(Data.config.userAgent)); });
   await at("no mock search exported", () => { assert.strictEqual(Data.mockSearch, undefined); });
   await at("capacitor config enables CapacitorHttp", () => assert.strictEqual(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "capacitor.config.json"))).plugins.CapacitorHttp.enabled, true));
-  await at("version 0.3.0 everywhere", () => { assert.strictEqual(require("../package.json").version, "0.3.0"); assert.ok(fs.readFileSync(path.join(__dirname, "../www/sw.js"), "utf8").includes("binraider-0.3.0")); assert.ok(fs.readFileSync(path.join(__dirname, "../www/index.html"), "utf8").includes("Bin Raider 0.3.0")); });
+  await at("version 0.4.1 everywhere", () => { assert.strictEqual(require("../package.json").version, "0.4.1"); assert.ok(fs.readFileSync(path.join(__dirname, "../www/sw.js"), "utf8").includes("binraider-0.4.1")); assert.ok(fs.readFileSync(path.join(__dirname, "../www/index.html"), "utf8").includes("Bin Raider 0.4.1")); assert.ok(/versionName "0\.4\.1"/.test(fs.readFileSync(path.join(__dirname, "../android/app/build.gradle"), "utf8"))); });
+  // 0.4: price history + alerts
+  await at("history: one point per hour, newest replaces", () => { let h = Deal.addPoint([], 0, 20); h = Deal.addPoint(h, 1800000, 19); assert.deepStrictEqual(h, [{ t: 1800000, v: 19 }]); h = Deal.addPoint(h, 9000000, 18.555); assert.strictEqual(h.length, 2); assert.strictEqual(h[1].v, 18.56); });
+  await at("history: ignores missing prices, keeps newest 90", () => { assert.deepStrictEqual(Deal.addPoint([{ t: 0, v: 5 }], 1e9, null), [{ t: 0, v: 5 }]); let h = []; for (let i = 0; i < 100; i++) h = Deal.addPoint(h, i * 4e6, i); assert.strictEqual(h.length, 90); assert.strictEqual(h[0].v, 10); });
+  await at("trend: low, high, change", () => { const tr = Deal.trend([{ t: 1, v: 25 }, { t: 2, v: 18 }, { t: 3, v: 21 }]); assert.strictEqual(tr.low, 18); assert.strictEqual(tr.high, 25); assert.strictEqual(tr.change, -4); assert.strictEqual(Deal.trend([]), null); });
+  await at("alert fires once when crossing below target", () => { assert.strictEqual(Deal.crossedBelow(null, 15, 16), true); assert.strictEqual(Deal.crossedBelow(20, 15, 16), true); assert.strictEqual(Deal.crossedBelow(15.5, 15, 16), false); assert.strictEqual(Deal.crossedBelow(20, 17, 16), false); assert.strictEqual(Deal.crossedBelow(20, 15, 0), false); assert.strictEqual(Deal.crossedBelow(20, null, 16), false); });
+  await at("best delivered picks cheaper of Discogs and eBay", () => { const d = { total: 21.17, marketUrl: "D" }, e = { total: 19.5, url: "E", postageKnown: true }; assert.strictEqual(Data.bestDelivered(d, e).source, "eBay UK"); assert.strictEqual(Data.bestDelivered(d, { total: 30, url: "E" }).source, "Discogs"); assert.strictEqual(Data.bestDelivered(d, null).est, true); assert.strictEqual(Data.bestDelivered(null, null), null); });
+  await at("search result carries best delivered", () => assert.strictEqual(r.best.total, r.cheapest.total));
+  await at("proxy mode: search+stats direct with no auth, suggestions via server", async () => {
+    Data.clearCache(); Data._resetLimiter(); calls = []; Data.config.proxyBase = "https://proxy.test"; Data.config.discogsViaProxy = true;
+    const x = await Data.search("Portishead Dummy", {});
+    Data.config.proxyBase = ""; Data.config.discogsViaProxy = false;
+    assert.strictEqual(calls.filter(c => c.url.startsWith("https://api.discogs.com")).length, 6);
+    const sug = calls.filter(c => c.url.includes("/price_suggestions/")); assert.strictEqual(sug.length, 5); sug.forEach(c => { assert.ok(c.url.startsWith("https://proxy.test/discogs/")); assert.ok(!c.headers.Authorization); });
+    assert.strictEqual(x.authed, false); assert.ok(x.cheapest);
+  });
+  await at("keyless 401 retries through the server", async () => {
+    Data.clearCache(); Data._resetLimiter(); calls = []; mode = "401"; Data.config.proxyBase = "https://proxy.test"; Data.config.discogsViaProxy = true;
+    const saved = global.fetch; global.fetch = async (url, opts) => { if (url.startsWith("https://proxy.test/discogs/")) { calls.push({ url, headers: {} }); return res(200, FIX("search-empty.json"), {}); } return saved(url, opts); };
+    let x; try { x = await Data.search("zzqq proxy", {}); } finally { global.fetch = saved; Data.config.proxyBase = ""; Data.config.discogsViaProxy = false; mode = "ok"; }
+    assert.ok(calls.some(c => c.url.startsWith("https://proxy.test/discogs/database/search")), JSON.stringify(calls.map(c => c.url)));
+    assert.strictEqual(x.pressings.length, 0); assert.strictEqual(x.discogsError, null);
+  });
+  await at("relevance: drops other records and merch, keeps the album", () => {
+    assert.strictEqual(Data.relevant("BOD DYLAN - REAL LIVE (2021 VINYL ALBUM WITH FREE MAGAZINE)", "Fleetwood Mac Rumours"), false);
+    assert.strictEqual(Data.relevant("Radiohead Fridge Magnet | Band Merch", "Radiohead OK Computer"), false);
+    assert.strictEqual(Data.relevant("FLEETWOOD MAC – RUMOURS - EUROPEAN VINYL LP", "Fleetwood Mac Rumours"), true);
+    assert.strictEqual(Data.relevant("Björk – Debut LP 1993", "Bjork Debut"), true);
+    assert.strictEqual(Data.relevant("Simon & Garfunkel – Bridge Over Troubled Water LP with poster", "Simon and Garfunkel Bridge Over Troubled Water"), true);
+  });
+  await at("eBay live list: filters sent, unrelated + over-max rows dropped, empty eBay answer is not an error", async () => {
+    Data.clearCache(); Data._resetLimiter(); calls = []; mode = "401"; Data.config.proxyBase = "https://proxy.test"; Data.config.discogsViaProxy = false;
+    const saved = global.fetch; let ebayUrl = null;
+    const item = (t, p, s, c) => ({ itemId: t, title: t, price: { value: String(p) }, shippingOptions: [{ shippingCost: { value: String(s) } }], condition: c, itemWebUrl: "https://www.ebay.co.uk/itm/" + p });
+    global.fetch = async (url, opts) => {
+      if (url.startsWith("https://proxy.test/buy/")) { ebayUrl = url; return res(200, /zzqq/.test(url) ? { itemSummaries: [] } : { itemSummaries: [item("Bob Dylan Real Live LP", 9, 3, "New"), item("Fleetwood Mac Rumours LP", 15, 3, "New"), item("Fleetwood Mac Rumours 1977 LP", 18, 4, "New"), item("Fleetwood Mac - Rumours vinyl", 19, 4, "New")] }); }
+      if (url.includes("itunes")) return res(200, { results: [] });
+      return saved(url, opts);
+    };
+    let x, y;
+    try { x = await Data.search("Fleetwood Mac Rumours", { bin: true, cond: "new", max: 20 }); y = await Data.search("zzqq nothing", {}); } finally { global.fetch = saved; Data.config.proxyBase = ""; mode = "ok"; }
+    const f = decodeURIComponent(new URL(ebayUrl.replace("zzqq", "x")).searchParams.get("filter") || "");
+    assert.ok(/limit=50/.test(ebayUrl));
+    assert.deepStrictEqual(x.ebay.map(l => l.total), [18]);
+    assert.strictEqual(x.overMax, 2); assert.strictEqual(x.ebayDropped, 1);
+    assert.strictEqual(y.ebay.length, 0); assert.strictEqual(y.ebayStatus, "live");
+  });
+  await at("eBay filter params: Buy It Now + condition", async () => {
+    Data.clearCache(); Data._resetLimiter(); Data.config.proxyBase = "https://proxy.test"; const saved = global.fetch; let u = null;
+    global.fetch = async (url, opts) => { if (url.startsWith("https://proxy.test/buy/")) { u = url; return res(200, { itemSummaries: [] }); } return saved(url, opts); };
+    try { await Data.search("Portishead Dummy", { bin: true, cond: "used", uk: true }); } finally { global.fetch = saved; Data.config.proxyBase = ""; }
+    const f = new URL(u).searchParams.get("filter");
+    assert.ok(f.includes("buyingOptions:{FIXED_PRICE}"), f); assert.ok(f.includes("conditions:{USED}"), f); assert.ok(f.includes("itemLocationCountry:GB"), f);
+  });
   await at("no Hark branding in www", () => { const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(path.join(d, f.name)) : [path.join(d, f.name)]); walk(path.join(__dirname, "../www")).filter(f => !/\.(png|ttf|woff2?)$/.test(f)).forEach(f => assert.ok(!/hark/i.test(fs.readFileSync(f, "utf8")), f)); });
 
   console.log(out.join("\n")); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
