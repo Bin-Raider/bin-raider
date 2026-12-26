@@ -1,10 +1,21 @@
-/* Bin Raider 0.5 - app shell ("clean shop"). Everything is stored on the device (localStorage). */
+/* Bin Raider 0.6.1 - app shell ("clean shop") + Scan and check. Everything is stored on the device (localStorage). */
 (function () {
   "use strict";
-  var Deal = window.BRDeal, Sites = window.BRSites, Data = window.BRData;
+  var Deal = window.BRDeal, Sites = window.BRSites, Data = window.BRData, Scan = window.BRScan;
   var $ = function (id) { return document.getElementById(id); };
   var KEY = "binraider.v1";
-  var POST_EST = Data.config.discogsPostEst;
+  // 0.6.1: "compare" (default) shows only facts about real listings; "usual" is the 0.6.0 median + verdicts (see data.js).
+  var COMPARE = Data.config.priceMode !== "usual", DISCOGS = !!Data.config.discogsCatalogue;
+  (function applyModes() {
+    document.querySelectorAll(".compare-only").forEach(function (n) { n.hidden = !COMPARE; });
+    document.querySelectorAll(".usual-only").forEach(function (n) { n.hidden = COMPARE; });
+    document.querySelectorAll(".dg-only").forEach(function (n) { n.hidden = !DISCOGS; });
+    if (!COMPARE) {
+      $("refBtn").textContent = "Find usual price"; $("refHint").textContent = "We look up what LP copies from UK sellers usually cost on eBay right now, postage included.";
+      $("cRefLbl").innerHTML = ""; $("cRefLbl").appendChild(document.createTextNode("Usual price £ ")); $("cRefLbl").appendChild(el("small", { text: "(we fill this in)" }));
+      $("cRef").placeholder = "Find it above, or type one"; $("calcBtn").textContent = "Is this a good price?";
+    }
+  })();
 
   // ---------- storage ----------
   var store = load();
@@ -12,6 +23,15 @@
     var d = { keys: {}, aff: {}, premium: true, recent: [], want: [], filters: { uk: true, bin: false, vinyl: true, max: "", cond: "any" } };
     try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in s) d[k] = s[k]; } catch (e) {}
     delete d.mode; // 0.1 had a mock/live switch
+    // 0.6: Discogs prices are no longer used (Discogs API terms). Drop any Discogs price 0.5 saved on this phone.
+    if (!d.v06) {
+      (d.want || []).forEach(function (w) {
+        if (w.bestSrc !== "eBay UK") { w.best = null; w.bestSrc = null; w.bestUrl = null; w.bestEst = false; w.hist = []; }
+        w.ref = null; // could have been a Discogs suggested price
+      });
+      d.v06 = true;
+    }
+    d.scans = Scan.pruneScans(d.scans || []);
     return d;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
@@ -82,14 +102,15 @@
   function showTab(name) {
     name = ALIAS[name] || name;
     if (name === "check" && !$("cAlbum").value && store.recent.length) $("cAlbum").value = store.recent[0];
-    if (name === "check" && !$("cRef").value && store.lastMarket) { if (!$("cAlbum").value) $("cAlbum").value = store.lastMarket.query; $("cRef").value = Number(store.lastMarket.value).toFixed(2); $("refHint").textContent = usualHint(store.lastMarket.query, store.lastMarket.count); calc(); }
+    if (name === "check" && !COMPARE && !$("cRef").value && store.lastMarket) { if (!$("cAlbum").value) $("cAlbum").value = store.lastMarket.query; $("cRef").value = Number(store.lastMarket.value).toFixed(2); $("refHint").textContent = usualHint(store.lastMarket.query, store.lastMarket.count); calc(); }
     document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("active", v.id === "view-" + name); });
     document.querySelectorAll(".tabs button").forEach(function (b) {
       var on = b.getAttribute("data-tab") === name; b.classList.toggle("active", on);
       if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
     window.scrollTo(0, 0);
-    if (location.hash !== "#" + name) history.replaceState(null, "", location.pathname + location.search + "#" + name);
+    if (name !== "search") stopCam();
+    if (location.hash !== "#" + name && !(name === "search" && location.hash === "#scan" && !$("scanPane").hidden)) history.replaceState(null, "", location.pathname + location.search + "#" + name);
   }
   document.querySelectorAll(".tabs button").forEach(function (b) { b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); }); });
   $("infoBtn").addEventListener("click", function () { showTab("settings"); var p = $("pricesPanel"); p.scrollIntoView({ block: "start" }); p.focus({ preventScroll: true }); });
@@ -133,6 +154,7 @@
   }
   function showHome() {
     digSeq++; clearInterval(retryTimer);
+    if (!$("scanPane").hidden) hideScan();
     $("intro").hidden = false; $("empty").hidden = false; $("results").hidden = true;
     renderRecent();
   }
@@ -145,13 +167,14 @@
     q = String(q || "").trim();
     if (!q) return;
     var seq = ++digSeq; clearInterval(retryTimer);
+    if (!$("scanPane").hidden) hideScan();
     var f = readFilters();
     $("filters").open = false; // keep results on the first screen; the summary says what's on
     store.recent = [q].concat(store.recent.filter(function (t) { return t.toLowerCase() !== q.toLowerCase(); })).slice(0, 6);
     save();
     $("intro").hidden = true; $("empty").hidden = true; $("results").hidden = false;
     $("pick").innerHTML = ""; $("pressings").innerHTML = ""; $("crate").hidden = true; $("ebayBox").innerHTML = ""; $("resultsFoot").textContent = "";
-    setStatus([el("span", { "class": "spin", "aria-hidden": "true" }), el("span", { text: "Searching eBay UK and Discogs for " + q + "…" })], "loading");
+    setStatus([el("span", { "class": "spin", "aria-hidden": "true" }), el("span", { text: "Searching eBay UK for " + q + "…" })], "loading");
     renderLinks(q, f);
     announce("Searching for " + q);
     window.scrollTo(0, 0);
@@ -162,7 +185,7 @@
       // on short or zoomed screens, bring the first price up instead of leaving it under the search box
       var top = $("results").getBoundingClientRect().top;
       if (top > window.innerHeight * 0.35) window.scrollTo(0, window.scrollY + top - 8);
-      var b = res.best, n = (res.ebay ? res.ebay.length : 0) + res.pressings.filter(function (p) { return p.lowest != null; }).length;
+      var b = res.best, n = res.ebay ? res.ebay.length : 0;
       announce(n ? n + " copies found for " + q + "." + (b ? " Cheapest " + (b.est ? "about " + gbp(b.total) + " with estimated postage" : gbp(b.total) + " with postage") + " on " + b.source + "." : "") : "No copies found for " + q + ".");
     }).catch(function (e) {
       if (seq !== digSeq) return;
@@ -193,37 +216,38 @@
 
   // Album header: artwork, title, artist, what's for sale, Save.
   function hero(res, target, ref) {
-    var c = res.cheapest;
-    var title = res.album || (c && c.album) || res.query;
-    var artist = res.album ? res.artist : (c && c.artist) || (title === res.query ? null : res.artist);
-    var year = res.year || ""; // album year from Apple only; a Discogs year is often a reissue
+    var title = res.album || res.query;
+    var artist = res.album ? res.artist : null;
+    var year = res.year || ""; // first release year from MusicBrainz; a Discogs year is often a reissue
     var ebN = res.ebay ? res.ebay.length : 0;
-    var counts = [];
-    if (ebN) counts.push(ebN + (ebN === 1 ? " copy" : " copies") + " for sale on eBay UK");
-    if (res.forSale) counts.push(res.forSale + (res.forSale === 1 ? " copy" : " copies") + " on Discogs");
     return el("div", { "class": "hero" }, [
       art(res.album ? res.art : null, title, "big"),
       el("div", { "class": "hero-body" }, [
         el("h2", { "class": "hero-title", id: "albumTitle", text: title }),
         artist ? el("p", { "class": "by", text: artist }) : null,
         el("p", { "class": "meta", text: ["Vinyl LP", year].filter(Boolean).join(" · ") }),
-        counts.length ? el("p", { "class": "meta", text: counts.join(" · ") }) : null,
+        ebN ? el("p", { "class": "meta", text: ebN + (ebN === 1 ? " copy" : " copies") + " for sale on eBay UK" }) : null,
+        res.album && res.artUrl ? el("p", { "class": "credit" }, ["Album details: ", extLink("credit-link", res.artUrl, "MusicBrainz"), res.art ? " · Cover: Cover Art Archive" : ""]) : null,
         saveBtn(res, target, ref, "small save-btn")
       ])
     ]);
   }
-  function usualCard(res, item) {
+  // Compare mode: what UK copies cost right now, delivered (real listings, low to high). No average.
+  function rangeCard(res) {
+    var r = res.range;
+    if (!r) return el("div", { "class": "card usual none", id: "range" }, [el("div", null, [el("span", { "class": "k", text: "UK copies right now" }), el("span", { "class": "na", text: "No UK copies with a full delivered price" })])]);
+    return el("div", { "class": "card usual", id: "range" }, [
+      el("div", null, [el("span", { "class": "k", text: "UK copies right now" }), el("b", { text: r.count > 1 ? gbp(r.low) + " to " + gbp(r.high) : gbp(r.low) })]),
+      el("div", { "class": "r" }, [el("span", { text: "Delivered (" + r.count + (r.count === 1 ? " copy" : " copies") + ")" }), el("span", { text: "UK sellers only, postage included" })])
+    ]);
+  }
+  function usualCard(res) {
+    if (COMPARE) return rangeCard(res);
     if (res.market) {
       store.lastMarket = { value: res.market.value, count: res.market.count, query: res.query }; save();
       return el("div", { "class": "card usual", id: "usual" }, [
         el("div", null, [el("span", { "class": "k", text: "Usual price" }), el("b", { text: gbp(res.market.value) })]),
         el("div", { "class": "r" }, [el("span", { text: "Based on " + res.market.count + " LP copies" }), el("span", { text: "Range " + gbp(res.market.low) + " – " + gbp(res.market.high) }), el("span", { text: "UK sellers, postage included" })])
-      ]);
-    }
-    if (item && item.suggestedVgPlus && item.reference) {
-      return el("div", { "class": "card usual", id: "usual" }, [
-        el("div", null, [el("span", { "class": "k", text: "Usual price" }), el("b", null, estPrice(item.reference, true))]),
-        el("div", { "class": "r" }, [el("span", { text: "Discogs suggested price for a very good copy (" + gbp(item.suggestedVgPlus.value) + ")" }), el("span", { text: "plus about " + gbp(POST_EST) + " postage (est.)" })])
       ]);
     }
     return el("div", { "class": "card usual none", id: "usual" }, [el("div", null, [el("span", { "class": "k", text: "Usual price" }), el("span", { "class": "na", text: "Not enough sales to judge" })])]);
@@ -234,7 +258,7 @@
     var ebay = res.ebay || [];
     var firstAllIn = ebay.filter(function (l) { return l.allIn; })[0] || null;
     var b = res.best;
-    var item = b ? (b.source === "eBay UK" ? firstAllIn : res.cheapest) : null;
+    var item = b ? firstAllIn : null;
     if (!item && res.overMaxFrom != null || (!item && !ebay.length && res.overMax > 0)) {
       var mx = store.filters.max;
       box.appendChild(el("div", { "class": "note-card" }, [
@@ -249,11 +273,13 @@
     }
     if (!item && !ebay.length) {
       var anyPress = res.pressings.length > 0;
-      if (anyPress) {
+      if (anyPress && res.ebayStatus === "live") {
         box.appendChild(hero(res, 0, null));
-        box.appendChild(el("div", { "class": "note-card" }, [el("b", { text: "No copies for sale on Discogs right now." }), el("p", { text: "Try the other shops below, or save it and we'll keep checking." })]));
+        box.appendChild(el("div", { "class": "note-card" }, [el("b", { text: "No copies for sale on eBay UK right now." }), el("p", { text: "Try the other shops below, or save it and we'll keep checking." })]));
         box.appendChild(jumpLink()); return;
       }
+      if (anyPress) { box.appendChild(hero(res, 0, null)); box.appendChild(jumpLink()); return; }
+      if (res.ebayStatus === "error") { box.appendChild(jumpLink()); return; }
       var hid = res.ebayDropped > 0;
       var note = el("div", { "class": "note-card" }, [
         el("b", { text: "No vinyl found for “" + res.query + "”." }),
@@ -265,25 +291,24 @@
     }
     var ref = item ? item.reference : (res.market ? res.market.value : null);
     box.appendChild(hero(res, wantTarget(item ? item.total : null), ref));
-    box.appendChild(usualCard(res, item && b.source === "Discogs" ? item : res.cheapest));
+    box.appendChild(usualCard(res));
     if (!item) {
       box.appendChild(el("div", { "class": "note-card" }, [el("b", { text: "We couldn't work out a full price for these copies." }), el("p", { text: "The sellers below don't show UK postage, are overseas (import fees or VAT may be added), or are auctions. Open them on eBay to see the total." })]));
       box.appendChild(jumpLink()); return;
     }
-    var isEbay = b.source === "eBay UK";
+    var isEbay = true;
     var v = item.verdict || Deal.verdict(null);
-    var diff = moneyDiff(item.total, item.reference);
-    var basis = isEbay ? "postage\u00a0included" : "includes about " + gbp(POST_EST) + " postage\u00a0(est.)";
-    var card = el("div", { "class": "card best v-" + v.key, id: "best" }, [
-      el("div", { "class": "row" }, [el("h3", { "class": "k", text: "Cheapest copy" }), pill(v, false) || el("span", { "class": "pill none", text: "Not enough sales to judge" })]),
+    var diff = COMPARE ? null : moneyDiff(item.total, item.reference);
+    var basis = COMPARE ? "UK seller, postage\u00a0included" : "postage\u00a0included";
+    var card = el("div", { "class": "card best ebay-src v-" + (COMPARE ? "cheap" : v.key), id: "best" }, [
+      el("div", { "class": "row" }, COMPARE ? [el("h3", { "class": "k", text: "Cheapest delivered" }), el("span", { "class": "src-tag", text: "eBay UK" })]
+        : [el("h3", { "class": "k", text: "Cheapest copy on eBay UK" }), pill(v, false) || el("span", { "class": "pill none", text: "Not enough sales to judge" })]),
       el("p", { "class": "price", id: "bestPrice" }, estPrice(item.total, !isEbay)),
       el("p", { "class": "note" }, [diff ? diff + " · " + basis : basis.charAt(0).toUpperCase() + basis.slice(1)]),
-      isEbay ? el("p", { "class": "listing", text: item.title }) : el("p", { "class": "listing", text: [versionName(item), item.format].filter(Boolean).join(" · ") }),
-      el("p", { "class": "facts" }, isEbay
-        ? [gbp(item.price) + " + " + gbp(item.postage) + " postage" + (item.conditionText ? " · " + item.conditionText : "")]
-        : [gbp(item.lowest) + " + about " + gbp(item.postEst) + " postage (est.) · " + item.forSale + " for sale" + (item.suggestedVgPlus ? " · Discogs suggested price " + gbp(item.suggestedVgPlus.value) : "")]),
-      isEbay ? extLink("btn primary wide", item.url, "View on eBay", { "aria-label": "View on eBay: " + item.title }) : extLink("btn primary wide", item.marketUrl, "View on Discogs", { "aria-label": "View on Discogs: " + versionName(item) }),
-      el("button", { "class": "btn wide", type: "button", text: "Check this price", "aria-label": "Check this price: " + gbp(item.total) + " copy", onclick: function () { prefillCalc(item.price != null && isEbay ? item.price : item.lowest, isEbay ? item.postage : item.postEst, "VG+", item.reference); } })
+      el("p", { "class": "listing", text: item.title }),
+      el("p", { "class": "facts" }, [gbp(item.price) + " + " + gbp(item.postage) + " postage" + (item.conditionText ? " · " + item.conditionText : "")]),
+      extLink("btn primary wide", item.url, "View on eBay", { "aria-label": "View on eBay: " + item.title }),
+      COMPARE ? null : el("button", { "class": "btn wide", type: "button", text: "Check this price", "aria-label": "Check this price: " + gbp(item.total) + " copy", onclick: function () { prefillCalc(item.price, item.postage, "VG+", item.reference); } })
     ]);
     box.appendChild(card);
     box.appendChild(jumpLink());
@@ -311,10 +336,10 @@
             el("p", { "class": "copy-meta", text: [l.conditionText, "eBay UK", l.location].filter(Boolean).join(" · ") }),
             el("p", { "class": "copy-sub", text: l.allIn ? gbp(l.price) + " + " + gbp(l.postage) + " postage" : flag })
           ]),
-          el("div", { "class": "copy-price" }, [el("b", null, priceKids), l.allIn ? pill(l.verdict, !store.premium && i > 0) : null]),
+          el("div", { "class": "copy-price" }, [el("b", null, priceKids), COMPARE ? (l.cheapest ? el("span", { "class": "pill cheap", text: "Cheapest delivered" }) : null) : l.allIn ? pill(l.verdict, !store.premium && i > 0) : null]),
           el("div", { "class": "actions" }, [
             extLink("btn small primary", l.url, "View", { "aria-label": "View on eBay: " + short }),
-            l.allIn ? el("button", { "class": "btn small ghost", type: "button", text: "Check price", "aria-label": "Check this price: " + short, onclick: function () { prefillCalc(l.price, l.postage, "VG+", l.reference); } }) : null,
+            l.allIn && !COMPARE ? el("button", { "class": "btn small ghost", type: "button", text: "Check price", "aria-label": "Check this price: " + short, onclick: function () { prefillCalc(l.price, l.postage, "VG+", l.reference); } }) : null,
             el("button", { "class": "btn small ghost", type: "button", "aria-label": "Save " + res.query + ", watch for under " + gbp(wantTarget(l.total)) + " (10% under this " + gbp(l.total) + " copy)", onclick: function () { addWant(res.query, wantTarget(l.total), l.reference); } }, [icon("heart"), el("span", { text: "Save" })])
           ])
         ]));
@@ -336,46 +361,41 @@
     box.appendChild(el("p", { "class": "ebay-note", id: "ebayNote", text: msg }));
   }
 
+  // Versions on Discogs: catalogue details only (CC0), each linking to its Discogs page. No Discogs prices.
   function renderPressings(res) {
     var ol = $("pressings"); ol.innerHTML = "";
     if (!res.pressings.length) { $("crate").hidden = true; return; }
     $("crate").hidden = false;
-    $("crateCount").textContent = res.forSale + (res.forSale === 1 ? " copy" : " copies") + " for sale";
-    res.pressings.forEach(function (p, i) {
+    $("crateCount").textContent = res.totalPressings > 1 ? res.totalPressings + " vinyl versions" : "";
+    var dsearch = "https://www.discogs.com/search/?q=" + encodeURIComponent(res.query) + "&type=release&format_exact=Vinyl";
+    $("crateCredit").innerHTML = ""; $("crateCredit").appendChild(discogsCredit(dsearch));
+    res.pressings.forEach(function (p) {
       var pname = versionName(p);
-      var locked = !store.premium && i > 0 && p.score != null;
-      ol.appendChild(el("li", { "class": "copy version" + (p.lowest == null ? " none" : "") }, [
-        art(p.thumb, p.album || res.query, "sm"),
+      ol.appendChild(el("li", { "class": "copy version" }, [
+        art(null, p.album || res.query, "sm"),
         el("div", { "class": "copy-body" }, [
-          extLink("copy-title link", p.url, pname, { "aria-label": (p.title || "") + ", " + pname + ", on Discogs" }),
-          el("p", { "class": "copy-meta", text: [p.format, p.lowest != null ? p.forSale + " for sale" : null].filter(Boolean).join(" · ") }),
-          el("p", { "class": "copy-sub", text: p.lowest != null ? gbp(p.lowest) + " + about " + gbp(p.postEst) + " postage (est.)" : (p.statsError ? "Price unavailable just now" : "None for sale on Discogs now") }),
-          p.suggestedVgPlus ? el("p", { "class": "copy-sub", text: "Discogs suggested price " + gbp(p.suggestedVgPlus.value) + " for a very good copy" }) : null
+          el("p", { "class": "copy-title", text: pname }),
+          el("p", { "class": "copy-meta", text: [p.catno, p.format].filter(Boolean).join(" · ") })
         ]),
-        el("div", { "class": "copy-price" }, [p.lowest != null ? el("b", null, estPrice(p.total, true)) : el("b", { "class": "muted", text: "None" }), pill(p.verdict, locked)]),
-        el("div", { "class": "actions" }, [
-          p.lowest != null ? extLink("btn small primary", p.marketUrl, "View", { "aria-label": "View on Discogs: " + pname }) : extLink("btn small", p.url, "Release", { "aria-label": "Discogs release: " + pname }),
-          p.lowest != null ? el("button", { "class": "btn small ghost", type: "button", text: "Check price", "aria-label": "Check this price: " + pname, onclick: function () { prefillCalc(p.lowest, p.postEst, "VG+", p.reference); } }) : null,
-          el("button", { "class": "btn small ghost", type: "button", "aria-label": "Save " + res.query + ", watch for under " + gbp(wantTarget(p.total)) + " (" + pname + ")", onclick: function () { addWant(res.query, wantTarget(p.total), p.reference); } }, [icon("heart"), el("span", { text: "Save" })])
-        ])
+        el("div", { "class": "actions" }, [extLink("btn small", p.url, "View on Discogs", { "aria-label": "View on Discogs: " + (p.title || "") + ", " + pname })])
       ]));
     });
     var more = $("allPressings");
     if (res.totalPressings > res.pressings.length) {
-      more.hidden = false; more.href = "https://www.discogs.com/search/?q=" + encodeURIComponent(res.query) + "&type=release&format_exact=Vinyl";
+      more.hidden = false; more.href = dsearch;
       more.textContent = "All " + res.totalPressings + " vinyl versions on Discogs →";
     } else more.hidden = true;
   }
+  // Discogs API terms: "Data provided by Discogs." next to their data, linking to the discogs.com page with it (no nofollow).
+  function discogsCredit(href) { return el("span", { "class": "credit" }, [extLink("credit-link", href, "Data provided by Discogs", { rel: "noopener" })]); }
 
   // "Postage included" only where it is true.
   function renderFoot(res) {
     var ebay = res.ebay || [], parts = [];
     var partial = ebay.filter(function (l) { return !l.allIn; }).length;
-    var hasDiscogs = res.pressings.some(function (p) { return p.lowest != null; });
     if (ebay.length && !partial) parts.push("eBay prices include UK postage.");
     else if (ebay.length) parts.push("eBay prices include UK postage, except copies marked “postage not shown”, overseas sellers (import fees or VAT may be added) and auctions.");
-    if (hasDiscogs) parts.push("Discogs prices are the lowest listed copy plus about " + gbp(POST_EST) + " postage (est.). Sellers outside the UK charge more postage, and Discogs adds 20% VAT at checkout on their orders.");
-    if (res.discogsError && ebay.length) parts.push("Discogs isn't answering just now; tap Discogs under Other shops to check it.");
+    if (ebay.length) parts.push("Prices are live from eBay UK.");
     $("resultsFoot").textContent = parts.join(" ");
   }
 
@@ -433,7 +453,6 @@
   function wantMeta(w) {
     if (!w.checked) return "Not checked yet";
     if (w.best == null) return "None for sale right now · " + ago(w.checked);
-    if (!w.bestSrc) return "Lowest on Discogs " + gbp(w.best) + " + postage · " + ago(w.checked); // saved by 0.3
     return "Cheapest " + gbp(w.best) + (w.bestEst ? " est. (estimated postage)" : " with postage") + " on " + w.bestSrc + " · " + ago(w.checked);
   }
   function renderWant() {
@@ -504,7 +523,7 @@
         var prev = w.best, b = res.best, now = Date.now();
         w.best = b ? b.total : null; w.bestSrc = b ? b.source : null; w.bestUrl = b ? b.url : null; w.bestEst = b ? !!b.est : false; w.checked = now;
         if (b) w.hist = Deal.addPoint(w.hist, now, b.total);
-        if (res.cheapest && res.cheapest.reference) w.ref = res.cheapest.reference;
+        if (res.market) w.ref = res.market.value;
         if (Deal.crossedBelow(prev, w.best, w.target)) hits.push(w);
       }, function (e) { if (e.kind === "rate" || e.kind === "offline") stopped = e; }).then(step);
     }
@@ -529,9 +548,35 @@
   $("cGrade").value = "VG+";
   // meter segments follow the verdict cut-offs on the 0-100 score
   var SEG = [["over", Deal.OVER_BELOW], ["fair", Deal.GOOD_AT - Deal.OVER_BELOW], ["good", 100 - Deal.GOOD_AT]];
-  function gradeLabel(id) { var g = Deal.GRADES.filter(function (x) { return x.id === id; })[0]; return g ? g.label.toLowerCase() : id; }
+  function gradeLabel(id) { var g = Deal.GRADES.filter(function (x) { return x.id === id; })[0]; return g ? g.label.replace(/^[^(]+/, function (m) { return m.toLowerCase(); }) : id; }
   function usualHint(q, count) { return "Usual price for " + q + ": the typical price of " + count + " LP copies from UK sellers on eBay, postage included. Change it if you like."; }
+  // Compare mode: the reference is only ever a price the person typed. Words say "your price", never good deal / overpriced.
+  var MINE = { good: { key: "good", label: "Well under your price" }, fair: { key: "fair", label: "Close to your price" }, over: { key: "over", label: "Over your price" } };
+  function cheapestLine(q) {
+    var c = store.lastCheapest;
+    if (!c || !q || c.query.toLowerCase() !== q.toLowerCase()) return null;
+    if (c.total == null) return el("p", { "class": "line", id: "calcCheap", text: "No UK copies of " + c.query + " on eBay with a full delivered price right now." });
+    return el("p", { "class": "line", id: "calcCheap" }, ["Cheapest UK copy on eBay right now: " + gbp(c.total) + " delivered. ", c.url ? extLink("credit-link", c.url, "View it") : null]);
+  }
+  function calcCompare() {
+    var r = Deal.evaluate({ price: $("cPrice").value, postage: $("cPost").value, reference: $("cRef").value, grade: "VG+" });
+    var out = $("calcOut"); out.innerHTML = "";
+    var cl = cheapestLine($("cAlbum").value.trim());
+    if (!r.ok || $("cPrice").value === "") { out.appendChild(el("p", { "class": "line", text: "Put in the price to see the total with postage." })); if (cl) out.appendChild(cl); return; }
+    out.appendChild(el("div", { "class": "calc-total" }, [el("span", { "class": "k", text: "Price with postage" }), el("b", { "class": "price", text: gbp(r.total) }), el("span", { "class": "meta", text: "includes " + gbp(r.postage) + " postage" })]));
+    if (r.adjustedReference) {
+      var v = MINE[r.verdict.key];
+      out.appendChild(el("span", { "class": "pill " + v.key, text: v.label }));
+      var meter = el("div", { "class": "meter", "aria-hidden": "true" });
+      SEG.forEach(function (s) { meter.appendChild(el("span", { "class": "seg-" + s[0], style: "flex:" + s[1] })); });
+      meter.appendChild(el("i", { style: "left:" + r.score + "%" })); out.appendChild(meter);
+      out.appendChild(el("div", { "class": "meter-k", "aria-hidden": "true" }, [el("span", { text: "Over" }), el("span", { text: "Close" }), el("span", { text: "Under" })]));
+      out.appendChild(el("p", { "class": "line", text: (r.diff < -0.004 ? gbp(-r.diff) + " (" + Math.abs(r.pct) + "%) less than" : r.diff > 0.004 ? gbp(r.diff) + " (" + r.pct + "%) more than" : "The same as") + " your price of " + gbp(r.adjustedReference) + "." }));
+    } else out.appendChild(el("p", { "class": "line", text: "Type your own price above to compare with it." }));
+    if (cl) out.appendChild(cl);
+  }
   function calc() {
+    if (COMPARE) return calcCompare();
     var r = Deal.evaluate({ price: $("cPrice").value, postage: $("cPost").value, reference: $("cRef").value, grade: $("cGrade").value });
     var out = $("calcOut"); out.innerHTML = "";
     if (!r.ok || $("cPrice").value === "") { out.appendChild(el("p", { "class": "line", text: "Put in the price to see the total and whether it's a good deal." })); return; }
@@ -546,28 +591,44 @@
       out.appendChild(el("p", { "class": "line", text: "A good deal is " + gbp(r.goodDealBelow) + " or less, postage included." }));
     } else out.appendChild(el("p", { "class": "line", text: "Add the usual price to get a verdict: type the album above and tap Find usual price." }));
   }
+  // Compare mode: "Find cheapest online" fills an info line only. It never fills the reference price.
+  function lookupCheapest() {
+    var q = $("cAlbum").value.trim(); if (!q) { $("cAlbum").focus(); return Promise.resolve(); }
+    var btn = $("refBtn"); btn.disabled = true; btn.textContent = "Looking…"; $("refHint").textContent = "Checking eBay UK for " + q + "…";
+    return Data.search(q, { keys: store.keys, aff: store.aff, uk: store.filters.uk }).then(function (res) {
+      var b = res.best, h = $("refHint"); h.innerHTML = "";
+      store.lastCheapest = { query: q, total: b ? b.total : null, url: b ? b.url : null, t: Date.now() }; save();
+      if (b) { h.appendChild(document.createTextNode("Cheapest UK copy of " + q + " on eBay right now: " + gbp(b.total) + " delivered" + (res.range && res.range.count > 1 ? " (" + res.range.count + " copies, up to " + gbp(res.range.high) + ")" : "") + ". ")); h.appendChild(extLink("credit-link", b.url, "View it")); }
+      else h.textContent = "No UK copies of " + q + " on eBay with a full delivered price right now.";
+      calc();
+    }, function (err) { $("refHint").textContent = Data.friendly(err).replace(" the shop links below will open when you're back online", " try again when you're back online"); })
+      .then(function () { btn.disabled = false; btn.textContent = "Find cheapest online"; });
+  }
   function lookupUsual() {
+    if (COMPARE) return lookupCheapest();
     var q = $("cAlbum").value.trim(); if (!q) { $("cAlbum").focus(); return Promise.resolve(); }
     var btn = $("refBtn"); btn.disabled = true; btn.textContent = "Looking…"; $("refHint").textContent = "Checking eBay UK for " + q + "…";
     var f = store.filters;
     return Data.search(q, { keys: store.keys, aff: store.aff, uk: f.uk }).then(function (res) {
-      var ref = res.market ? res.market.value : (res.cheapest && res.cheapest.reference) || null;
+      var ref = res.market ? res.market.value : null;
       if (ref) {
         $("cRef").value = Number(ref).toFixed(2);
         if (res.market) store.lastMarket = { value: res.market.value, count: res.market.count, query: res.query };
         save();
-        $("refHint").textContent = res.market ? usualHint(q, res.market.count) : "Usual price for " + q + " from Discogs' suggested price, plus about " + gbp(POST_EST) + " postage (est.). Change it if you like.";
+        $("refHint").textContent = usualHint(q, res.market.count);
       } else $("refHint").textContent = "Not enough sales to work out a usual price for " + q + ". Type one in if you know it.";
       calc();
     }, function (err) { $("refHint").textContent = Data.friendly(err).replace(" the shop links below will open when you're back online", " type a usual price in if you know it"); })
       .then(function () { btn.disabled = false; btn.textContent = "Find usual price"; });
   }
   $("refForm").addEventListener("submit", function (e) { e.preventDefault(); lookupUsual(); });
-  ["cPrice", "cPost", "cRef", "cGrade"].forEach(function (id) { $(id).addEventListener("input", calc); $(id).addEventListener("change", calc); });
+  ["cPrice", "cPost", "cRef", "cGrade", "cAlbum"].forEach(function (id) { $(id).addEventListener("input", calc); $(id).addEventListener("change", calc); });
   $("calcForm").addEventListener("submit", function (e) {
     e.preventDefault();
     if ($("cPrice").value === "") { $("cPrice").focus(); calc(); return; }
-    var go = !$("cRef").value && $("cAlbum").value.trim() ? lookupUsual() : Promise.resolve();
+    var qa = $("cAlbum").value.trim();
+    var go = COMPARE ? (qa && !(store.lastCheapest && store.lastCheapest.query.toLowerCase() === qa.toLowerCase()) ? lookupCheapest() : Promise.resolve())
+      : !$("cRef").value && qa ? lookupUsual() : Promise.resolve();
     go.then(function () { calc(); var o = $("calcOut"); o.scrollIntoView({ block: "nearest" }); o.focus({ preventScroll: true }); });
   });
   function prefillCalc(price, post, grade, ref) {
@@ -577,6 +638,345 @@
     calc(); showTab("check");
     if (!ref && !$("cRef").value) setTimeout(function () { $("cRef").focus(); }, 50);
   }
+
+  // ---------- scan and check (0.6) ----------
+  // Camera: the browser's own BarcodeDetector where it reads EAN/UPC, otherwise ZXing (Apache 2.0) bundled in js/vendor
+  // and loaded only when needed. Frames are read on the phone; no picture is ever sent anywhere.
+  var cam = { stream: null, timer: null, last: null, reader: null, busy: false };
+  var scanSeq = 0, scanState = null;
+  function showScan(focusManual) {
+    stopCam(); digSeq++;
+    $("intro").hidden = true; $("empty").hidden = true; $("results").hidden = true; $("scanPane").hidden = false;
+    $("filters").hidden = true; $("scanBtn").hidden = true; $("searchForm").hidden = true;
+    renderScans(); window.scrollTo(0, 0);
+    if (location.hash !== "#scan") history.replaceState(null, "", location.pathname + location.search + "#scan");
+    var t = focusManual ? $("codeIn") : $("scanTitle");
+    setTimeout(function () { var a = document.activeElement; if (!a || a === document.body || a === $("scanBtn")) t.focus({ preventScroll: true }); }, 30);
+  }
+  function hideScan() {
+    stopCam(); scanSeq++;
+    $("scanPane").hidden = true; $("filters").hidden = false; $("scanBtn").hidden = false; $("searchForm").hidden = false;
+    if (location.hash === "#scan") history.replaceState(null, "", location.pathname + location.search + "#search");
+  }
+  function camMsg(t, kind) { var m = $("camMsg"); m.textContent = t || ""; m.className = "cam-msg" + (kind ? " " + kind : ""); }
+  function nativeDetector() {
+    if (typeof window.BarcodeDetector !== "function") return Promise.resolve(null);
+    var fmts = ["ean_13", "upc_a", "ean_8", "upc_e"];
+    var sup = window.BarcodeDetector.getSupportedFormats ? window.BarcodeDetector.getSupportedFormats() : Promise.resolve(fmts);
+    return sup.then(function (list) {
+      var use = fmts.filter(function (f) { return list.indexOf(f) >= 0; });
+      if (use.indexOf("ean_13") < 0) return null;
+      var d = new window.BarcodeDetector({ formats: use });
+      return { kind: "native", read: function (video) { return d.detect(video).then(function (r) { return r && r[0] ? r[0].rawValue : null; }); } };
+    }).catch(function () { return null; });
+  }
+  var zxingP = null;
+  function loadZxing() {
+    if (window.ZXing) return Promise.resolve(window.ZXing);
+    if (!zxingP) zxingP = new Promise(function (res, rej) {
+      var sc = document.createElement("script"); sc.src = "js/vendor/zxing-library-0.21.3.min.js"; sc.async = true;
+      sc.onload = function () { window.ZXing ? res(window.ZXing) : rej(new Error("zxing")); }; sc.onerror = function () { zxingP = null; rej(new Error("zxing")); };
+      document.head.appendChild(sc);
+    });
+    return zxingP;
+  }
+  function zxingDetector() {
+    return loadZxing().then(function (Z) {
+      var hints = new Map(); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_E]); hints.set(Z.DecodeHintType.TRY_HARDER, true);
+      var reader = new Z.MultiFormatReader(); reader.setHints(hints);
+      var cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+      return { kind: "zxing", read: function (video) {
+        var w = video.videoWidth, h = video.videoHeight; if (!w || !h) return Promise.resolve(null);
+        var s = Math.min(1, 960 / w); cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+        cx.drawImage(video, 0, 0, cv.width, cv.height);
+        var px = cx.getImageData(0, 0, cv.width, cv.height).data, lum = new Uint8ClampedArray(cv.width * cv.height);
+        for (var i = 0, j = 0; j < lum.length; i += 4, j++) lum[j] = (px[i] * 77 + px[i + 1] * 150 + px[i + 2] * 29) >> 8;
+        try { var r = reader.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.RGBLuminanceSource(lum, cv.width, cv.height)))); return Promise.resolve(r ? r.getText() : null); }
+        catch (e) { return Promise.resolve(null); } finally { reader.reset(); }
+      } };
+    });
+  }
+  function startCam() {
+    var md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) { camMsg("This browser can't use the camera here. Type the barcode or catalogue number below instead.", "warn"); $("codeIn").focus(); return Promise.resolve(); }
+    camMsg("Starting the camera…"); $("camStart").disabled = true;
+    return md.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (stream) {
+      if ($("scanPane").hidden) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      cam.stream = stream; var v = $("camVideo"); v.srcObject = stream; $("camBox").hidden = false; $("camStop").hidden = false; $("camStart").hidden = true;
+      var playing = v.play ? Promise.resolve(v.play()).catch(function () {}) : Promise.resolve();
+      return Promise.all([playing, nativeDetector()]).then(function (r) { return r[1] || zxingDetector(); }).then(function (det) {
+        if (!cam.stream) return;
+        cam.reader = det; cam.last = null;
+        camMsg("Point the camera at the barcode on the back of the sleeve.");
+        loop();
+      }, function () { stopCam(); camMsg("The barcode reader didn't load. Type the barcode or catalogue number below instead.", "warn"); });
+    }, function (err) {
+      var n = err && err.name;
+      camMsg(n === "NotAllowedError" || n === "SecurityError" ? "Camera access is off for Bin Raider. That's fine: type the barcode or catalogue number below. To scan, allow the camera in your phone's settings."
+        : n === "NotFoundError" || n === "OverconstrainedError" ? "No camera found. Type the barcode or catalogue number below instead."
+        : "The camera didn't start. Type the barcode or catalogue number below instead.", "warn");
+      $("codeIn").focus();
+    }).then(function () { $("camStart").disabled = false; });
+  }
+  function loop() {
+    clearTimeout(cam.timer);
+    if (!cam.stream || !cam.reader) return;
+    cam.timer = setTimeout(function () {
+      if (!cam.stream || cam.busy) return loop();
+      cam.busy = true;
+      cam.reader.read($("camVideo")).then(function (val) {
+        cam.busy = false; if (!cam.stream) return;
+        if (!val) return loop();
+        var c = Scan.confirmRead(cam.last, val); cam.last = c.last;
+        if (!c.ok) return loop();
+        stopCam(); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+        $("codeIn").value = c.code.display; lookup(c.code);
+      }, function () { cam.busy = false; loop(); });
+    }, 180);
+  }
+  function stopCam() {
+    clearTimeout(cam.timer); cam.reader = null; cam.busy = false;
+    if (cam.stream) { cam.stream.getTracks().forEach(function (t) { t.stop(); }); cam.stream = null; }
+    var v = $("camVideo"); if (v) v.srcObject = null;
+    if ($("camBox")) { $("camBox").hidden = true; $("camStop").hidden = true; $("camStart").hidden = false; camMsg(""); }
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") stopCam(); });
+
+  function scanStatus(kids, kind) { var o = $("scanOut"); o.innerHTML = ""; var d = el("div", { "class": "status" + (kind ? " " + kind : "") }, kids); o.appendChild(d); return o; }
+  function credit(rel) {
+    return rel.src === "discogs" ? discogsCredit(rel.url)
+      : el("span", { "class": "credit" }, ["Release details from ", extLink("credit-link", rel.url, "MusicBrainz")]);
+  }
+  function relFacts(r) { return [r.year, r.country, r.label, r.catno, r.format].filter(Boolean).join(" · "); }
+  function lookup(code) {
+    if (typeof code === "string") code = Scan.parseCode(code);
+    var seq = ++scanSeq;
+    if (code.kind === "invalid") {
+      var why = code.reason === "checksum" ? "That barcode doesn't add up: the last digit doesn't match the others. Check the numbers under the bars and try again."
+        : code.reason === "empty" ? "Type the barcode (the numbers under the bars) or the catalogue number." : "That doesn't look like a barcode or a catalogue number. Catalogue numbers have letters and numbers, like K 56344.";
+      scanStatus([el("p", { text: why })], "error"); $("codeIn").focus(); return Promise.resolve();
+    }
+    var shown = code.kind === "barcode" ? "barcode " + code.display : "catalogue number " + code.catno;
+    scanStatus([el("span", { "class": "spin", "aria-hidden": "true" }), el("span", { text: "Looking up " + shown + "…" })], "loading");
+    announce("Looking up " + shown);
+    return Data.lookupCode(code, { discogsToken: store.keys.discogsToken }).then(function (res) {
+      if (seq !== scanSeq) return;
+      var vinyl = res.releases.filter(function (r) { return r.isVinyl; }), other = res.releases.filter(function (r) { return !r.isVinyl; });
+      if (!res.releases.length) {
+        var o = scanStatus([el("b", { text: "We couldn't find " + shown + "." }),
+          el("p", { text: code.kind === "barcode" ? "It may not be listed yet. Try the catalogue number from the spine or label, or search by artist and album." : "Check it against the spine or the label (letters and numbers), or search by artist and album." })], "note-card");
+        o.firstChild.appendChild(el("button", { "class": "btn small", type: "button", text: "Search by artist and album", onclick: function () { hideScan(); showHome(); $("q").focus(); } }));
+        announce("Nothing found for " + shown); return;
+      }
+      if (!vinyl.length) {
+        var f = other[0], fmt = (f.formats && f.formats[0]) || "another format";
+        var q = [f.artist, f.album || f.title].filter(Boolean).join(" ");
+        var o2 = scanStatus([el("b", { text: "That barcode is " + (/^cd$/i.test(fmt) ? "a CD" : fmt === "Cassette" ? "a cassette" : "on " + fmt) + ", not a record: " + (f.album || f.title) + (f.artist ? " by " + f.artist : "") + "." }),
+          el("p", { text: "Vinyl copies have their own barcode. You can still check what records of it cost." }), credit(f)], "note-card");
+        o2.firstChild.appendChild(el("button", { "class": "btn small primary", type: "button", text: "Check vinyl prices", onclick: function () { chooseRelease(Object.assign({}, f, { barcode: [], isVinyl: true, format: "" }), code); } }));
+        announce("That barcode is not a record."); return;
+      }
+      if (vinyl.length === 1) return chooseRelease(vinyl[0], code);
+      renderPicker(vinyl, code, res.source);
+    }, function (e) {
+      if (seq !== scanSeq) return;
+      var o = scanStatus([el("b", { text: e.kind === "offline" ? "You're offline" : "Couldn't look that up" }), el("p", { text: Data.friendly(e) })], "error");
+      o.firstChild.appendChild(el("button", { "class": "btn small", type: "button", text: "Try again", onclick: function () { lookup(code); } }));
+      announce(Data.friendly(e));
+    });
+  }
+  function renderPicker(list, code, src) {
+    var out = $("scanOut"); out.innerHTML = "";
+    var SHOW = 8;
+    var ul = el("ul", { "class": "pick-list", id: "pickList" });
+    list.forEach(function (r, i) {
+      ul.appendChild(el("li", { hidden: i >= SHOW ? "" : null }, [el("button", { type: "button", "class": "pick", onclick: function () { chooseRelease(r, code); } }, [
+        el("b", { text: (r.album || r.title) + (r.artist ? " · " + r.artist : "") }),
+        el("span", { text: relFacts(r) || "No details" })
+      ])]));
+    });
+    var kids = [el("h3", { "class": "card-title", id: "pickTitle", tabindex: "-1", text: list.length + " pressings match. Which one are you holding?" }),
+      el("p", { "class": "hint tight", text: "Check the year, country and catalogue number on the sleeve or label." }), ul];
+    if (list.length > SHOW) kids.push(el("button", { "class": "btn wide", type: "button", text: "Show all " + list.length, onclick: function () { ul.querySelectorAll("li[hidden]").forEach(function (li) { li.hidden = false; }); this.remove(); } }));
+    kids.push(el("p", { "class": "hint tight" }, [src === "discogs" ? discogsCredit("https://www.discogs.com/search/?type=release&" + (code.kind === "barcode" ? "barcode=" + encodeURIComponent(code.display) : "catno=" + encodeURIComponent(code.catno))) : el("span", { "class": "credit" }, ["Release details from ", extLink("credit-link", "https://musicbrainz.org/search?type=release&query=" + encodeURIComponent(code.kind === "barcode" ? "barcode:" + code.display : "catno:\"" + code.catno + "\"") + "&method=advanced", "MusicBrainz")])]));
+    out.appendChild(el("div", { "class": "card pick-card" }, kids));
+    announce(list.length + " pressings match. Choose yours.");
+    $("pickTitle").focus({ preventScroll: true });
+  }
+  function chooseRelease(rel, code) {
+    var seq = ++scanSeq, out = $("scanOut"); out.innerHTML = "";
+    scanState = { rel: rel, code: code, check: null, scanT: Date.now() };
+    var q = [rel.artist, rel.album || rel.title].filter(Boolean).join(" ");
+    var relCard = el("div", { "class": "card rel-card", id: "relCard" }, [
+      el("div", { "class": "hero" }, [
+        art(rel.src === "musicbrainz" ? rel.art : null, rel.album || rel.title, "big"),
+        el("div", { "class": "hero-body" }, [
+          el("h2", { "class": "hero-title", id: "scanAlbum", tabindex: "-1", text: rel.album || rel.title }),
+          rel.artist ? el("p", { "class": "by", text: rel.artist }) : null,
+          el("p", { "class": "meta", text: relFacts(rel) }),
+          rel.barcode && rel.barcode[0] ? el("p", { "class": "meta", text: "Barcode " + rel.barcode[0] }) : null,
+          el("p", { "class": "credit" }, [credit(rel), rel.src === "musicbrainz" ? " · Cover: Cover Art Archive" : ""]),
+          rel.src === "musicbrainz" ? extLink("credit-link", "https://www.discogs.com/search/?type=release&q=" + encodeURIComponent(code.kind === "barcode" ? code.display : code.catno), "Look it up on Discogs") : null
+        ])
+      ])
+    ]);
+    var shopCard = el("form", { "class": "card shop-card", id: "shopForm", onsubmit: function (e) { e.preventDefault(); shopCheck(true); } }, [
+      el("h3", { "class": "card-title", text: COMPARE ? "Shop price or online?" : "Is the shop price worth it?" }),
+      el("label", { "class": "field" + (COMPARE ? " wide" : "") }, [el("span", { text: "Shop price £" }), el("input", { id: "shopPrice", type: "number", inputmode: "decimal", min: "0", step: "0.01", placeholder: "e.g. 8", oninput: function () { shopCheck(false); } })]),
+      COMPARE ? null : el("label", { "class": "field wide" }, [el("span", { text: "Condition" }), (function () { var sel = el("select", { id: "shopGrade", onchange: function () { shopCheck(false); } }); Deal.GRADES.forEach(function (g) { sel.appendChild(el("option", { value: g.id, text: g.label })); }); sel.value = "VG+"; return sel; })()]),
+      el("button", { "class": "btn primary wide", type: "submit", text: COMPARE ? "Compare" : "Check" }),
+      el("div", { id: "shopOut", "class": "shop-out", "aria-live": "polite", tabindex: "-1" })
+    ]);
+    var ebayCard = el("section", { "class": "card ebay-src", id: "scanEbay", "aria-labelledby": "scanEbayTitle" }, [
+      el("h3", { "class": "card-title", id: "scanEbayTitle", text: "On eBay UK now" }),
+      el("div", { "class": "status loading" }, [el("span", { "class": "spin", "aria-hidden": "true" }), el("span", { text: "Checking eBay UK…" })])
+    ]);
+    out.appendChild(relCard); out.appendChild(shopCard); out.appendChild(ebayCard);
+    out.appendChild(el("div", { "class": "actions scan-actions" }, [
+      el("button", { "class": "btn", type: "button", onclick: function () { var ck = scanState && scanState.check; if (COMPARE) addWant(q, ck && ck.cheapest ? wantTarget(ck.cheapest.total) : 0, null); else addWant(q, ck && ck.market ? Math.floor(ck.market.value * 0.9) : 0, ck && ck.market ? ck.market.value : null); } }, [icon("heart"), el("span", { text: "Save" })]),
+      el("button", { "class": "btn", type: "button", text: "Scan another", onclick: function () { $("codeIn").value = ""; $("scanOut").innerHTML = ""; window.scrollTo(0, 0); startCam(); } })
+    ]));
+    $("scanAlbum").focus({ preventScroll: true }); relCard.scrollIntoView({ block: "start" });
+    recordScan();
+    var f = store.filters;
+    return Data.checkRelease(rel, { keys: store.keys, aff: store.aff, uk: f.uk }).then(function (res) {
+      if (seq !== scanSeq) return;
+      scanState.check = res; renderScanEbay(res, q); shopCheck(false); recordScan();
+      announce(COMPARE ? (res.cheapest ? "Cheapest UK copy on eBay " + gbp(res.cheapest.total) + " delivered. Enter the shop price to compare." : "No UK copies on eBay right now to compare with.") : res.market ? "Usual price on eBay UK " + gbp(res.market.value) + ". Enter the shop price to check it." : "Not enough copies on eBay UK to work out a usual price.");
+    }, function (e) {
+      if (seq !== scanSeq) return;
+      scanState.check = { error: e }; var box = $("scanEbay"); box.innerHTML = "";
+      box.appendChild(el("h3", { "class": "card-title", id: "scanEbayTitle", text: "On eBay UK now" }));
+      box.appendChild(el("p", { "class": "ebay-note", text: "Couldn't load eBay UK just now. " + (e.kind === "offline" ? "You're offline." : "Try again in a minute.") }));
+      box.appendChild(el("button", { "class": "btn small", type: "button", text: "Try again", onclick: function () { chooseRelease(rel, code); } }));
+      shopCheck(false);
+    });
+  }
+  function renderScanEbay(res, q) {
+    var box = $("scanEbay"); box.innerHTML = "";
+    box.appendChild(el("h3", { "class": "card-title", id: "scanEbayTitle", text: "On eBay UK now" }));
+    var link = Sites.links({ q: q, uk: store.filters.uk, addVinyl: true }, store.aff).filter(function (l) { return l.key === "ebay"; })[0];
+    if (res.ebayStatus !== "live") { box.appendChild(el("p", { "class": "ebay-note", text: "eBay prices aren't available here. Tap below to search eBay UK yourself." })); box.appendChild(extLink("btn wide", link.url, "Search eBay UK")); return; }
+    if (COMPARE) {
+      var rg = res.range;
+      box.appendChild(rg ? el("div", { "class": "usual", id: "scanRange" }, [
+        el("div", null, [el("span", { "class": "k", text: "UK copies right now" }), el("b", { text: rg.count > 1 ? gbp(rg.low) + " to " + gbp(rg.high) : gbp(rg.low) })]),
+        el("div", { "class": "r" }, [el("span", { text: "Delivered (" + rg.count + (rg.count === 1 ? " copy" : " copies") + ")" }), el("span", { text: "UK sellers only, postage included" })])
+      ]) : el("p", { "class": "ebay-note", id: "scanRange", text: "No UK copies online right now to compare with." }));
+    } else if (res.market) {
+      box.appendChild(el("div", { "class": "usual", id: "scanUsual" }, [
+        el("div", null, [el("span", { "class": "k", text: "Usual price" }), el("b", { text: gbp(res.market.value) })]),
+        el("div", { "class": "r" }, [el("span", { text: "Typical of " + res.market.count + " LP copies" }), el("span", { text: "UK sellers, postage included" })])
+      ]));
+    } else box.appendChild(el("p", { "class": "ebay-note", id: "scanUsual", text: res.ebay.length ? "Only " + res.ebay.length + " cop" + (res.ebay.length === 1 ? "y" : "ies") + " on eBay UK right now: not enough to work out a usual price." : "No copies on eBay UK right now, so there's no usual price to compare with." }));
+    if (res.asks) box.appendChild(el("div", { "class": "sell", id: "scanSell" }, [
+      el("b", { text: "Thinking of selling one?" }),
+      el("p", { text: res.asks.count + " similar copies are listed on eBay UK at " + gbp(res.asks.low) + " to " + gbp(res.asks.high) + ", before postage." }),
+      el("p", { "class": "hint tight", text: "These are current asking prices, not what copies sold for." })
+    ]));
+    if (res.exact) box.appendChild(el("p", { "class": "meta", text: res.exact + (res.exact === 1 ? " listing matches" : " listings match") + " this exact pressing (same barcode or catalogue number)." }));
+    var top = res.ebay.filter(function (l) { return l.allIn; }).slice(0, 3);
+    if (top.length) {
+      var ol = el("ol", { "class": "copies mini" });
+      top.forEach(function (l) {
+        var short = l.title.length > 60 ? l.title.slice(0, 57) + "…" : l.title;
+        ol.appendChild(el("li", { "class": "copy" }, [
+          art(l.thumb, q, "sm"),
+          el("div", { "class": "copy-body" }, [el("p", { "class": "copy-title", text: l.title }), el("p", { "class": "copy-sub", text: gbp(l.price) + " + " + gbp(l.postage) + " postage" + (l.gtinMatch || l.catnoMatch ? " · same pressing" : "") })]),
+          el("div", { "class": "copy-price" }, [el("b", { text: gbp(l.total) })]),
+          el("div", { "class": "actions" }, [extLink("btn small primary", l.url, "View", { "aria-label": "View on eBay: " + short })])
+        ]));
+      });
+      box.appendChild(el("p", { "class": "list-cap", text: "Cheapest delivered copies:" })); box.appendChild(ol);
+    }
+    box.appendChild(extLink("btn wide", link.url, "See all on eBay UK"));
+  }
+  function shopCheck(focus) {
+    var out = $("shopOut"); if (!out || !scanState) return;
+    out.innerHTML = "";
+    var price = $("shopPrice").value, chk = scanState.check;
+    if (price === "") { out.appendChild(el("p", { "class": "line", text: "Type the price on the sticker to see if it's worth it." })); if (focus) $("shopPrice").focus(); return; }
+    if (!chk) { out.appendChild(el("p", { "class": "line", text: "Still checking eBay UK…" })); return; }
+    if (COMPARE) return shopCompareOut(out, price, chk, focus);
+    var usual = chk.market ? chk.market.value : null;
+    var r = Scan.shopVerdict(price, usual, $("shopGrade").value);
+    if (!r.ok) { out.appendChild(el("p", { "class": "line", text: r.error })); return; }
+    if (r.verdict.key === "none") {
+      out.appendChild(el("span", { "class": "pill none", text: "Not enough copies to judge" }));
+      out.appendChild(el("p", { "class": "line", text: "There aren't enough copies on eBay UK right now to say. Trust your gut, or search by artist and album for more prices." }));
+    } else {
+      out.appendChild(el("p", { "class": "verdict-big v-" + r.verdict.key, id: "shopVerdict" }, [el("span", { "class": "pill " + r.verdict.key, text: r.verdict.label })]));
+      var d = Math.abs(r.diff);
+      out.appendChild(el("p", { "class": "line", text: gbp(r.total) + " in the shop is " + (r.diff < -0.004 ? gbp(d) + " less than" : r.diff > 0.004 ? gbp(d) + " more than" : "the same as") + " the usual eBay UK price for a copy in " + gradeLabel($("shopGrade").value) + " condition (" + gbp(r.usual) + " with postage)." }));
+      out.appendChild(el("p", { "class": "line", text: "Steal at " + gbp(r.stealBelow) + " or less. Pass above " + gbp(r.passAbove) + "." }));
+    }
+    scanState.verdict = r.verdict; scanState.shopPrice = Number(price); recordScan();
+    if (focus) { out.focus({ preventScroll: true }); out.scrollIntoView({ block: "nearest" }); announce(r.verdict.label); }
+  }
+  // Compare mode: the shop price against the cheapest real UK copy, with that copy one tap away.
+  function shopCompareOut(out, price, chk, focus) {
+    var c = chk.cheapest || null;
+    var r = Scan.shopCompare(price, c ? c.total : null);
+    if (!r.ok) { out.appendChild(el("p", { "class": "line", text: r.error })); return; }
+    if (r.verdict.key === "none") {
+      out.appendChild(el("p", { "class": "line", id: "shopVerdict", text: chk.error ? "Couldn't reach eBay UK, so there's nothing to compare with just now." : r.verdict.label }));
+    } else {
+      out.appendChild(el("p", { "class": "verdict-big v-" + r.verdict.key, id: "shopVerdict" }, [el("span", { "class": "pill " + r.verdict.key, text: r.verdict.label })]));
+      var d = Math.abs(r.diff);
+      out.appendChild(el("p", { "class": "line", text: gbp(r.total) + " in the shop is " + (r.diff < -0.004 ? gbp(d) + " less than" : r.diff > 0.004 ? gbp(d) + " more than" : "the same as") + " the cheapest UK copy on eBay (" + gbp(r.cheapest) + " with postage)." }));
+      out.appendChild(extLink("btn wide", c.url, "View the cheapest online: " + gbp(c.total), { id: "cheapLink", "aria-label": "View the cheapest UK copy on eBay, " + gbp(c.total) + " delivered: " + (c.title || "") }));
+    }
+    scanState.verdict = r.verdict; scanState.shopPrice = Number(price); recordScan();
+    if (focus) { out.focus({ preventScroll: true }); out.scrollIntoView({ block: "nearest" }); announce(r.verdict.label); }
+  }
+  // Scanned history: kept on this phone; prices and Discogs details are dropped after 6 hours (Scan.pruneScans).
+  function recordScan() {
+    if (!scanState) return;
+    var r = scanState.rel, c = scanState.code, chk = scanState.check;
+    store.scans = Scan.addScan(store.scans, {
+      code: c.kind === "barcode" ? c.display : c.catno, kind: c.kind, src: r.src, id: r.id, url: r.url,
+      title: r.album || r.title, artist: r.artist, year: r.year, catno: r.catno, label: r.label, country: r.country,
+      usual: chk && chk.market ? chk.market.value : null, cheapest: chk && chk.cheapest ? chk.cheapest.total : null,
+      shopPrice: scanState.shopPrice != null && isFinite(scanState.shopPrice) ? scanState.shopPrice : null,
+      verdict: scanState.verdict && scanState.verdict.key !== "none" ? (scanState.verdict.short || scanState.verdict.label) : null
+    }, scanState.scanT);
+    save(); renderScans();
+  }
+  function renderScans() {
+    store.scans = Scan.pruneScans(store.scans || []);
+    var ul = $("scanHist"); if (!ul) return; ul.innerHTML = "";
+    $("scanHistBox").hidden = !store.scans.length;
+    store.scans.forEach(function (s) {
+      var name = s.title ? s.title + (s.artist ? " · " + s.artist : "") : (s.kind === "barcode" ? "Barcode " : "Catalogue number ") + s.code;
+      var bits = [];
+      if (s.shopPrice != null) bits.push("Shop " + gbp(s.shopPrice) + (s.verdict ? ": " + s.verdict : ""));
+      if (s.usual != null && !s.stale) bits.push("usual " + gbp(s.usual));
+      if (s.cheapest != null && !s.stale) bits.push("cheapest online " + gbp(s.cheapest));
+      bits.push(s.stale ? "checked " + ago(s.t) + ", tap to check again" : ago(s.t));
+      ul.appendChild(el("li", null, [el("button", { type: "button", "class": "hist-item", "aria-label": "Check again: " + name, onclick: function () { again(s); } }, [
+        el("b", { text: name }), el("span", { text: bits.join(" · ") })
+      ])]));
+    });
+  }
+  function again(s) {
+    $("codeIn").value = s.code; window.scrollTo(0, 0);
+    var code = Scan.parseCode(s.code);
+    if (s.id && s.src) {
+      // look the code up again (fresh data), then open the same pressing if it is still there
+      var seq = scanSeq + 1;
+      return lookup(code).then(function () {
+        if (scanSeq !== seq || !document.getElementById("pickList")) return;
+        var btns = $("pickList").querySelectorAll(".pick"), list = btns.length;
+        for (var i = 0; i < list; i++) if (btns[i].textContent.indexOf(s.title || "\u0000") >= 0 && btns[i].textContent.indexOf(s.year || "") >= 0 && btns[i].textContent.indexOf(s.catno || "") >= 0) { btns[i].click(); return; }
+      });
+    }
+    return lookup(code);
+  }
+  $("scanBtn").addEventListener("click", function () { showScan(false); startCam(); });
+  $("scanClose").addEventListener("click", function () { hideScan(); showHome(); $("q").focus(); });
+  $("camStart").addEventListener("click", startCam);
+  $("camStop").addEventListener("click", function () { stopCam(); camMsg("Camera off."); });
+  $("codeForm").addEventListener("submit", function (e) { e.preventDefault(); stopCam(); $("codeIn").blur(); lookup($("codeIn").value); });
 
   // ---------- settings ----------
   function writeSettings() {
@@ -588,9 +988,11 @@
   $("aEpn").addEventListener("change", function () { store.aff.epnCampaign = this.value.trim(); save(); });
   $("aAmz").addEventListener("change", function () { store.aff.amazonTag = this.value.trim(); save(); });
   $("premium").addEventListener("change", function () { store.premium = this.checked; save(); renderWant(); if (last) { renderPick(last); renderPressings(last); renderEbay(last); } });
+  if (!DISCOGS) { $("kDiscogs").disabled = true; }
+  $("kDiscogs").placeholder = "discogs.com/settings/developers";
   $("wipe").addEventListener("click", function () {
-    if (!confirm("Clear your saved albums, recent searches, saved prices and keys from this phone?")) return;
-    localStorage.removeItem(KEY); Data.clearCache(); store = load(); writeSettings(); writeFilters(); renderRecent(); renderWant(); toast("Cleared");
+    if (!confirm("Clear your saved albums, recent searches, scanned records, saved prices and keys from this phone?")) return;
+    localStorage.removeItem(KEY); Data.clearCache(); store = load(); writeSettings(); writeFilters(); renderRecent(); renderWant(); renderScans(); toast("Cleared");
   });
 
   // The full placeholder doesn't fit beside the button on narrow phones; the hidden label keeps the full wording.
@@ -607,7 +1009,8 @@
   writeFilters(); writeSettings(); renderChip(); renderRecent(); renderWant(); calc(); fitPlaceholder();
   setTimeout(autoCheck, 1500);
   var start = (location.hash || "").slice(1);
-  if (TABS.indexOf(ALIAS[start] || start) >= 0) showTab(start);
+  if (start === "scan") showScan(true);
+  else if (TABS.indexOf(ALIAS[start] || start) >= 0) showTab(start);
   var qp = new URLSearchParams(location.search).get("q");
   if (qp) { $("q").value = qp; dig(qp); }
 
@@ -619,5 +1022,6 @@
   if ("serviceWorker" in navigator && location.protocol === "https:" && !native()) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
-  window.BinRaider = { checkWant: checkWant, dig: dig, addWant: addWant, prefillCalc: prefillCalc, showTab: showTab, store: function () { return store; } };
+  window.BinRaider = { checkWant: checkWant, dig: dig, addWant: addWant, prefillCalc: prefillCalc, showTab: showTab, store: function () { return store; },
+    scan: { show: showScan, lookup: lookup, startCam: startCam, stopCam: stopCam, state: function () { return scanState; } } };
 })();

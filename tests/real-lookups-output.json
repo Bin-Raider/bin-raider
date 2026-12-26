@@ -1,0 +1,116 @@
+[
+ {
+  "run": "09/12/2026 ~23:30 GMT, live network, no stubs"
+ },
+ {
+  "input": "042282852212",
+  "parsed": "barcode",
+  "source": "musicbrainz",
+  "matches": 3,
+  "vinyl": 3,
+  "releases": [
+   "Dummy | Portishead | 1994 | GB | Go! Beat | 828 522-1 | 12\" Vinyl",
+   "Dummy | Portishead | 2008 | GB | Go! Beat | 828 522 - 1 | 12\" Vinyl",
+   "Dummy | Portishead | 2017 | XE | Go! Beat | 828 522 - 1 | 12\" Vinyl"
+  ],
+  "ebayQuery": "Portishead Dummy",
+  "gtinUsed": true,
+  "ebayCopies": 49,
+  "exactPressing": 7,
+  "usual": 34.23,
+  "usualFrom": 48,
+  "asks": {
+   "count": 48,
+   "low": 21.49,
+   "high": 129.99
+  },
+  "example": "\u00a321 in a shop -> Steal (Steal at \u00a331.08 or less, Pass above \u00a337.65)",
+  "cheapest": "\u00a324.43 delivered: Portishead - Dummy LP 12\" Black Vinyl 33 RPM 2017 re release",
+  "firstTry": "busy HTTP 503",
+  "note": "first try got MusicBrainz 503 (busy) twice, app showed the busy message; retried 15 s later"
+ },
+ {
+  "input": "077778622819",
+  "parsed": "barcode",
+  "source": "musicbrainz",
+  "matches": 2,
+  "vinyl": 2,
+  "releases": [
+   "Blue Lines | Massive Attack | 1991 | GB | Wild Bunch Records | WBRLP 1 | 12\" Vinyl",
+   "Blue Lines | Massive Attack | 2012 | GB | Wild Bunch Records | WBRLP 1 | 12\" Vinyl"
+  ],
+  "ebayQuery": "Massive Attack Blue Lines",
+  "gtinUsed": true,
+  "ebayCopies": 44,
+  "exactPressing": 1,
+  "usual": 32.49,
+  "usualFrom": 44,
+  "asks": {
+   "count": 44,
+   "low": 23.58,
+   "high": 140.78
+  },
+  "example": "\u00a319 in a shop -> Steal (Steal at \u00a329.5 or less, Pass above \u00a335.73)",
+  "cheapest": "\u00a326.52 delivered: Massive Attack - Blue Lines Vinyl LP Album"
+ },
+ {
+  "input": "075992731324",
+  "parsed": "barcode",
+  "source": "musicbrainz",
+  "matches": 9,
+  "vinyl": 0,
+  "releases": [
+   "Rumours | Fleetwood Mac | 1984 | GB | Warner Bros. Records | 03010-2 | CD",
+   "Rumours | Fleetwood Mac | 1987 | US | Warner Bros. Records | 3010-2 | CD",
+   "Rumours | Fleetwood Mac | 1990 | CA | Warner Bros. Records | CD 3010 | CD",
+   "Rumours | Fleetwood Mac | 1990 | XE | Warner Bros. Records | 7599-27313-2 | CD"
+  ],
+  "note": "barcode is not vinyl (CD); checked vinyl by artist + album",
+  "ebayQuery": "Fleetwood Mac Rumours",
+  "gtinUsed": false,
+  "ebayCopies": 46,
+  "exactPressing": 0,
+  "usual": 24.44,
+  "usualFrom": 46,
+  "asks": {
+   "count": 46,
+   "low": 16.08,
+   "high": 24.99
+  },
+  "example": "\u00a315 in a shop -> Steal (Steal at \u00a322.19 or less, Pass above \u00a326.88)",
+  "cheapest": "\u00a319.02 delivered: Fleetwood Mac Rumours LP 1977 Warner Bros. 12\" 33 RPM Vinyl K 56344"
+ },
+ {
+  "input": "K 56344",
+  "parsed": "catno",
+  "source": "musicbrainz",
+  "matches": 3,
+  "vinyl": 3,
+  "releases": [
+   "Rumours | Fleetwood Mac | 1977 | GB | Warner Bros. Records | K 56344 | 12\" Vinyl",
+   "Rumours | Fleetwood Mac | 1977 | GB | Warner Bros. Records | K 56 344 | 12\" Vinyl",
+   "Rumours | Fleetwood Mac |  | XE | Warner Bros. Records | K 56 344 | 12\" Vinyl"
+  ],
+  "ebayQuery": "Fleetwood Mac Rumours",
+  "gtinUsed": false,
+  "ebayCopies": 46,
+  "exactPressing": 8,
+  "usual": 24.44,
+  "usualFrom": 46,
+  "asks": {
+   "count": 46,
+   "low": 16.08,
+   "high": 24.99
+  },
+  "example": "\u00a315 in a shop -> Steal (Steal at \u00a322.19 or less, Pass above \u00a326.88)",
+  "cheapest": "\u00a319.02 delivered: Fleetwood Mac Rumours LP 1977 Warner Bros. 12\" 33 RPM Vinyl K 56344"
+ },
+ {
+  "hostsCalled": [
+   "bin-raider-listings.pennyfar.workers.dev/mb/release",
+   "musicbrainz.org/ws/2",
+   "bin-raider-listings.pennyfar.workers.dev/discogs/database",
+   "bin-raider-listings.pennyfar.workers.dev/buy/browse"
+  ]
+ }
+]

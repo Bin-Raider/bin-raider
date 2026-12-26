@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bin Raider</title>
-  <meta name="description" content="Find the cheapest second-hand vinyl in the UK, postage included, and see if it's a good deal.">
+  <meta name="description" content="Find the cheapest second-hand vinyl in the UK, postage included.">
   <meta name="theme-color" content="#FFFFFF">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
@@ -18,6 +18,8 @@
     <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.5"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M10 6v12M14 6v12M16 6v12M20 6v12"/></symbol>
   </svg>
 
   <header class="topbar">
@@ -31,7 +33,7 @@
     <section id="view-search" class="view active" aria-labelledby="valueLine">
       <div id="intro" class="intro">
         <h2 id="valueLine" class="value-line">Find the cheapest vinyl in the UK, <em>postage included</em></h2>
-        <p class="sub">We compare second-hand records on eBay and Discogs and tell you if it's a good deal.</p>
+        <p class="sub"><span class="compare-only">We compare second-hand records on eBay UK and show the cheapest, postage included.</span><span class="usual-only" hidden>We compare second-hand records on eBay UK and tell you if it's a good deal.</span></p>
       </div>
       <form id="searchForm" class="search-form" autocomplete="off" role="search">
         <label for="q" class="sr-only">Search an artist or album</label>
@@ -41,6 +43,7 @@
           <button type="submit" class="btn primary" id="digBtn">Search</button>
         </div>
       </form>
+      <button type="button" class="btn scan-btn wide" id="scanBtn"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span>Scan a record in a shop</span></button>
       <details class="filters" id="filters">
         <summary>Filters <small id="filterOn">UK sellers</small></summary>
         <div class="filter-grid">
@@ -54,6 +57,40 @@
         </div>
       </details>
       <div id="srStatus" class="sr-only" role="status" aria-live="polite"></div>
+
+      <!-- SCAN AND CHECK -->
+      <div id="scanPane" class="scan-pane" hidden>
+        <div class="scan-head">
+          <h2 id="scanTitle" tabindex="-1">Scan and check</h2>
+          <button type="button" class="btn small" id="scanClose">Back to search</button>
+        </div>
+        <p class="hint tight"><span class="compare-only">Holding a record in a shop? Scan the barcode, or type it, and we'll set the shop price against the cheapest UK copy online.</span><span class="usual-only" hidden>Holding a record in a shop? Scan the barcode, or type it, and we'll tell you if the price is worth it.</span></p>
+        <div class="card cam-card">
+          <div id="camBox" class="cam-box" hidden>
+            <video id="camVideo" playsinline muted aria-label="Camera view. Point it at the barcode on the back of the sleeve."></video>
+            <span class="cam-guide" aria-hidden="true"></span>
+          </div>
+          <p id="camMsg" class="cam-msg" role="status" aria-live="polite"></p>
+          <div class="cam-actions">
+            <button type="button" class="btn primary" id="camStart"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span>Scan barcode</span></button>
+            <button type="button" class="btn" id="camStop" hidden>Stop camera</button>
+          </div>
+          <p class="hint tight privacy-line">The camera picture stays on your phone and is never uploaded. Only the barcode number is looked up.</p>
+        </div>
+        <form id="codeForm" class="card code-form" autocomplete="off">
+          <label for="codeIn" class="step">Or type the barcode or catalogue number</label>
+          <div class="ref-row">
+            <input id="codeIn" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="e.g. 042282852212" enterkeyhint="search">
+            <button class="btn" type="submit" id="codeBtn">Look up</button>
+          </div>
+          <p class="hint tight">Records from before about 1980 have no barcode. Type the catalogue number from the spine or the label instead.</p>
+        </form>
+        <div id="scanOut" class="scan-out" aria-live="polite"></div>
+        <div id="scanHistBox" class="list-block" hidden>
+          <div class="list-head"><h2 id="scanHistTitle">Scanned</h2><span class="list-sub">On this phone only</span></div>
+          <ul id="scanHist" class="scan-hist" aria-labelledby="scanHistTitle"></ul>
+        </div>
+      </div>
 
       <div id="empty" class="home">
         <div id="recent" class="chips-block" role="group" aria-labelledby="recentLbl" hidden></div>
@@ -72,7 +109,7 @@
           <ol>
             <li><i aria-hidden="true">1</i><span>Search for an album you want on vinyl.</span></li>
             <li><i aria-hidden="true">2</i><span>We show every copy for sale, with postage added to the price.</span></li>
-            <li><i aria-hidden="true">3</i><span>Each copy gets a label: good deal, fair price or overpriced.</span></li>
+            <li><i aria-hidden="true">3</i><span><span class="compare-only">We show the cheapest copy delivered and what UK copies cost right now.</span><span class="usual-only" hidden>Each copy gets a label: good deal, fair price or overpriced.</span></span></li>
           </ol>
         </div>
       </div>
@@ -83,7 +120,7 @@
         <div id="ebayBox"></div>
         <div id="crate" class="list-block" hidden>
           <div class="list-head"><h2 id="crateTitle">Versions on Discogs</h2><span id="crateCount" class="list-sub"></span></div>
-          <p class="list-cap">Cheapest copy of each version, plus about £4.50 UK postage (estimate).</p>
+          <p class="list-cap">Pressings of this album, to help you spot the one you want. <span id="crateCredit"></span></p>
           <ol id="pressings" class="copies"></ol>
           <a id="allPressings" class="more-link" target="_blank" rel="noopener" data-ext="1" hidden></a>
         </div>
@@ -118,23 +155,23 @@
     <!-- PRICE CHECK -->
     <section id="view-check" class="view" aria-labelledby="checkTitle">
       <h2 id="checkTitle">Price check</h2>
-      <p class="hint">Found a copy at a record fair, on Vinted or in a shop? Put in the price and we'll tell you if it's a good deal.</p>
+      <p class="hint"><span class="compare-only">Found a copy at a record fair, on Vinted or in a shop? Put in the price to see the total with postage, next to your own price and the cheapest UK copy online.</span><span class="usual-only" hidden>Found a copy at a record fair, on Vinted or in a shop? Put in the price and we'll tell you if it's a good deal.</span></p>
       <form id="refForm" class="card ref-form" role="search">
         <label for="cAlbum" class="step">Which album?</label>
         <div class="ref-row">
           <input id="cAlbum" type="search" placeholder="Artist and album" enterkeyhint="search" autocomplete="off">
-          <button class="btn" id="refBtn" type="submit">Find usual price</button>
+          <button class="btn" id="refBtn" type="submit">Find cheapest online</button>
         </div>
-        <p class="hint tight" id="refHint">We look up what LP copies from UK sellers usually cost on eBay right now, postage included.</p>
+        <p class="hint tight" id="refHint">We look up the cheapest UK copy on eBay right now, postage included.</p>
       </form>
       <form id="calcForm" class="card calc">
         <p class="step">The copy you're looking at</p>
         <label class="field"><span>Price £</span><input id="cPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 12"></label>
         <label class="field"><span>Postage £</span><input id="cPost" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0 if collecting"></label>
-        <label class="field wide"><span>Condition</span><select id="cGrade"></select></label>
-        <label class="field wide"><span>Usual price £ <small>(we fill this in)</small></span><input id="cRef" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Find it above, or type one"></label>
-        <p class="hint tight wide">Not sure of the condition? "Very good" means played but looked after: light marks, plays cleanly.</p>
-        <button class="btn primary wide" id="calcBtn" type="submit">Is this a good price?</button>
+        <label class="field wide usual-only" hidden><span>Condition</span><select id="cGrade"></select></label>
+        <label class="field wide"><span id="cRefLbl">Your price £ <small>(optional)</small></span><input id="cRef" type="number" inputmode="decimal" min="0" step="0.01" placeholder="What you'd expect to pay"></label>
+        <p class="hint tight wide usual-only" hidden>Not sure of the condition? "Very good" means played but looked after: light marks, plays cleanly.</p>
+        <button class="btn primary wide" id="calcBtn" type="submit">Work it out</button>
       </form>
       <div id="calcOut" class="card calc-out" aria-live="polite" tabindex="-1"></div>
     </section>
@@ -145,16 +182,18 @@
       <div class="card" id="pricesPanel" tabindex="-1">
         <h3>Where prices come from</h3>
         <ul class="plain-list">
-          <li><b>eBay UK</b> · copies for sale now: the price eBay shows (for private sellers it already includes eBay's Buyer Protection fee) plus the seller's UK postage. Overseas sellers may add import fees or VAT, so they are marked and not given a verdict.</li>
-          <li><b>Discogs</b> · the cheapest copy of each version, plus about £4.50 postage (est.). Sellers outside the UK charge more postage, and Discogs adds 20% VAT at checkout on their orders.</li>
-          <li><b>Usual price</b> · the typical price of LP copies from UK sellers on eBay right now, postage included. Copies without a UK postage price, overseas sellers and auctions don't count.</li>
+          <li><b>eBay UK</b> · copies for sale now: the price eBay shows (for private sellers it already includes eBay's Buyer Protection fee) plus the seller's UK postage. Overseas sellers may add import fees or VAT, so they are marked and <span class="compare-only">never counted as the cheapest</span><span class="usual-only" hidden>not given a verdict</span>. These are asking prices, not what copies sold for.</li>
+          <li><b>Record details</b> · barcodes, catalogue numbers, labels and years come from MusicBrainz<span class="dg-only" hidden> and, when MusicBrainz doesn't know a record, from Discogs. We don't use Discogs prices</span>.</li>
+          <li class="compare-only"><b>Cheapest delivered</b> · the lowest price a UK seller is asking on eBay right now, postage included. Copies without a UK postage price, overseas sellers and auctions don't count.</li>
+          <li class="usual-only" hidden><b>Usual price</b> · the typical price of LP copies from UK sellers on eBay right now, postage included. Copies without a UK postage price, overseas sellers and auctions don't count.</li>
           <li><b>Other shops</b> · Vinted, Facebook, CeX, Oxfam and more open with your search already typed in</li>
         </ul>
-        <p class="hint tight">Good deal: about 10% or more under the usual price. Fair price: within about 10% either side. Overpriced: more than about 10% over.</p>
+        <p class="hint tight compare-only">In a shop, we set the sticker price against the cheapest UK copy on eBay, postage included: cheaper than every copy, about the same (up to 10% more), or cheaper online.</p>
+        <p class="hint tight usual-only" hidden>Good deal: about 10% or more under the usual price. Fair price: within about 10% either side. Overpriced: more than about 10% over. In a shop, the same bands read Steal, Fair and Pass.</p>
       </div>
       <div class="card">
         <h3>Premium <span class="premium-tag">Preview</span></h3>
-        <p class="hint tight">Price labels on every copy, saved-album checks that tell you when one drops under your price, and price history. Free while Bin Raider is in preview; nothing is charged and there's nothing to sign up for.</p>
+        <p class="hint tight"><span class="usual-only" hidden>Price labels on every copy, s</span><span class="compare-only">S</span>aved-album checks that tell you when one drops under your price, and price history. Free while Bin Raider is in preview; nothing is charged and there's nothing to sign up for.</p>
       </div>
       <div class="card" id="installPanel">
         <h3>Add Bin Raider to your home screen</h3>
@@ -163,16 +202,18 @@
       </div>
       <div class="card">
         <h3>Your data</h3>
-        <p class="hint tight">Everything is kept on this phone only.</p>
+        <p class="hint tight">Everything is kept on this phone only. When you scan, the camera picture stays on your phone and is never uploaded; only the barcode number is looked up. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
         <button class="btn danger" id="wipe" type="button">Clear saved albums and search history</button>
       </div>
       <details class="card advanced">
         <summary>Advanced</summary>
         <div class="adv-block">
           <h3>Price data</h3>
-          <p class="hint tight">Discogs and eBay UK work out of the box. These are for testing only.</p>
+          <p class="hint tight">eBay UK works out of the box. These are for testing only.</p>
+          <div class="dg-only" hidden>
           <label class="field"><span>Discogs personal token <small>(optional)</small></span><input id="kDiscogs" type="password" autocomplete="off" placeholder="discogs.com/settings/developers"></label>
-          <p class="hint tight">Adds a Discogs suggested price for each version (used for price labels), cover pictures, and a higher rate limit.</p>
+          <p class="hint tight">Looks up Discogs record details with your own allowance instead of Bin Raider's. Prices never come from Discogs.</p>
+          </div>
           <label class="field"><span>eBay OAuth application token <small>(optional)</small></span><input id="kEbay" type="password" autocomplete="off" placeholder="developer.ebay.com"></label>
           <p class="hint tight">Not needed: eBay is built in. Keys stay on this phone.</p>
         </div>
@@ -184,11 +225,11 @@
         </div>
         <div class="adv-block">
           <h3>Premium preview</h3>
-          <label class="check"><input type="checkbox" id="premium" checked> Show Premium features (price labels on every copy)</label>
+          <label class="check"><input type="checkbox" id="premium" checked> Show Premium features (<span class="compare-only">alerts and price history</span><span class="usual-only" hidden>price labels on every copy</span>)</label>
           <p class="hint tight">Prototype only. Nothing is charged.</p>
         </div>
       </details>
-      <p class="about" id="about">Bin Raider 0.5.0 · Prices from the official Discogs and eBay APIs, nothing scraped. Album art from Apple Music. Shop names are trademarks of their owners; Bin Raider is not affiliated with them.</p>
+      <p class="about" id="about">Bin Raider 0.6.1 · Prices from the official eBay API, nothing scraped. Record details from <a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a> (CC0)<span class="dg-only" hidden> and Discogs</span>. Sleeve pictures from the <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a>. <span class="dg-only" hidden>This application uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC. </span>Barcode reading by ZXing (Apache 2.0). Shop names are trademarks of their owners; Bin Raider is not affiliated with them.</p>
     </section>
   </main>
 
@@ -203,6 +244,7 @@
 
   <script src="js/deal.js"></script>
   <script src="js/sites.js"></script>
+  <script src="js/scan.js"></script>
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
 </body>

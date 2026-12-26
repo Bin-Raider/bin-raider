@@ -38,4 +38,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 0.6.0: Scan uses the camera through the WebView (getUserMedia). Capacitor asks for this at run time
+         the first time you tap Scan; the picture is read on the phone and never uploaded. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>
